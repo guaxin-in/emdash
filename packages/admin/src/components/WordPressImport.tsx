@@ -853,7 +853,7 @@ export function WordPressImport() {
 				<div className="rounded-lg border bg-kumo-base p-12 text-center">
 					<Loader />
 					<p className="mt-4 text-kumo-subtle">{t`Analyzing WordPress site...`}</p>
-					<p className="text-sm text-kumo-subtle">{t`Fetching content from the EmDash Exporter API.`}</p>
+					<p className="text-sm text-kumo-subtle">{t`Fetching content from WordPress.`}</p>
 				</div>
 			)}
 
@@ -1301,6 +1301,8 @@ function ProbeResultStep({
 	const { t } = useLingui();
 	const bestMatch = result.bestMatch;
 	const hasPlugin = bestMatch?.sourceId === "wordpress-plugin";
+	const canConnect =
+		hasPlugin || (bestMatch?.sourceId === "wordpress-rest" && bestMatch.auth?.type === "password");
 
 	if (!result.isWordPress) {
 		return (
@@ -1359,7 +1361,9 @@ function ProbeResultStep({
 						<p className="mt-1 text-sm text-kumo-subtle">
 							{hasPlugin
 								? t`EmDash Exporter plugin detected! You can import directly.`
-								: t`This is a WordPress site.`}
+								: canConnect
+									? t`You can import directly with an application password.`
+									: t`This is a WordPress site.`}
 						</p>
 					</div>
 				</div>
@@ -1393,10 +1397,10 @@ function ProbeResultStep({
 			)}
 
 			{/* Feature comparison - only show when plugin is NOT detected (to explain the benefits) */}
-			{!hasPlugin && <FeatureComparison />}
+			{!canConnect && <FeatureComparison />}
 
-			{/* EmDash Exporter plugin detected - primary option */}
-			{hasPlugin && (
+			{/* Direct import - primary option */}
+			{canConnect && (
 				<div className="rounded-lg border-s-4 border-s-kumo-success border border-kumo-line bg-kumo-base p-6">
 					<div className="flex items-start gap-4">
 						<div className="p-2 rounded-full bg-kumo-success-tint">
@@ -1415,9 +1419,13 @@ function ProbeResultStep({
 							</svg>
 						</div>
 						<div className="flex-1">
-							<h3 className="font-medium">{t`Import via EmDash Exporter`}</h3>
+							<h3 className="font-medium">
+								{hasPlugin ? t`Import via EmDash Exporter` : t`Import directly from WordPress`}
+							</h3>
 							<p className="mt-1 text-sm text-kumo-subtle">
-								{t`Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed.`}
+								{hasPlugin
+									? t`Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed.`
+									: t`Import posts, pages, drafts, media, categories, tags, menus, comments, and SEO data with an application password. No plugin or file download needed.`}
 							</p>
 							<p className="mt-2 text-xs text-kumo-subtle">
 								{t`You'll be redirected to WordPress to authorize the connection.`}
@@ -1442,10 +1450,10 @@ function ProbeResultStep({
 			{/* File upload fallback */}
 			<div className="rounded-lg border bg-kumo-base p-6">
 				<h3 className="font-medium">
-					{hasPlugin ? t`Or upload an export file` : t`Upload an export file`}
+					{canConnect ? t`Or upload an export file` : t`Upload an export file`}
 				</h3>
 				<p className="mt-1 text-sm text-kumo-subtle">
-					{hasPlugin
+					{canConnect
 						? t`Alternatively, you can export from WordPress (Tools → Export) and upload the file.`
 						: bestMatch?.capabilities.privateContent
 							? t`Export your content from WordPress to import everything including drafts.`
@@ -1455,7 +1463,7 @@ function ProbeResultStep({
 					<p className="mt-2 text-sm text-kumo-subtle">{bestMatch.suggestedAction.instructions}</p>
 				)}
 				<div className="mt-4 flex gap-2">
-					<Button variant={hasPlugin ? "outline" : "primary"} onClick={onUploadFile}>
+					<Button variant={canConnect ? "outline" : "primary"} onClick={onUploadFile}>
 						{t`Upload Export File`}
 					</Button>
 					<Button variant="outline" onClick={onReset}>

@@ -1,0 +1,3339 @@
+{
+	"/": {
+		"status": 200,
+		"headers": {},
+		"body": {
+			"name": "Cão Local",
+			"description": "Tudo sobre cães",
+			"url": "https://wp.example.com",
+			"home": "https://wp.example.com",
+			"namespaces": [
+				"oembed/1.0",
+				"yoast/v1",
+				"wp/v2",
+				"agenda/v1",
+				"wp-site-health/v1",
+				"wp-block-editor/v1",
+				"wp-abilities/v1"
+			],
+			"authentication": {
+				"application-passwords": {
+					"endpoints": {
+						"authorization": "https://wp.example.com/wp-admin/authorize-application.php"
+					}
+				}
+			}
+		}
+	},
+	"/?_fields=name%2Chome": {
+		"status": 200,
+		"headers": {},
+		"body": {
+			"name": "Cão Local",
+			"home": "https://wp.example.com"
+		}
+	},
+	"/agenda/v1/eventos?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 19,
+				"date": "2026-11-22T15:35:19",
+				"date_gmt": "2026-11-22T15:35:19",
+				"modified": "2026-11-22T15:35:19",
+				"modified_gmt": "2026-11-22T15:35:19",
+				"slug": "feira-de-adocao",
+				"status": "publish",
+				"type": "evento",
+				"title": {
+					"raw": "Feira de adoção",
+					"rendered": "Feira de adoção"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Sábado no parque.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Sábado no parque.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"author": 2,
+				"generated_slug": "feira-de-adocao"
+			}
+		]
+	},
+	"/agenda/v1/eventos?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 19,
+				"date": "2026-11-22T15:35:19",
+				"date_gmt": "2026-11-22T15:35:19",
+				"modified": "2026-11-22T15:35:19",
+				"modified_gmt": "2026-11-22T15:35:19",
+				"slug": "feira-de-adocao",
+				"status": "publish",
+				"type": "evento",
+				"title": {
+					"raw": "Feira de adoção",
+					"rendered": "Feira de adoção"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Sábado no parque.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Sábado no parque.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"author": 2,
+				"generated_slug": "feira-de-adocao"
+			}
+		]
+	},
+	"/agenda/v1/eventos?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 19,
+				"date": "2026-11-22T15:35:19",
+				"date_gmt": "2026-11-22T15:35:19",
+				"modified": "2026-11-22T15:35:19",
+				"modified_gmt": "2026-11-22T15:35:19",
+				"slug": "feira-de-adocao",
+				"status": "publish",
+				"type": "evento",
+				"title": {
+					"raw": "Feira de adoção",
+					"rendered": "Feira de adoção"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Sábado no parque.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Sábado no parque.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"author": 2,
+				"generated_slug": "feira-de-adocao"
+			}
+		]
+	},
+	"/agenda/v1/eventos?_fields=author&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"author": 2
+			}
+		]
+	},
+	"/agenda/v1/eventos?_fields=id&per_page=1&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 19
+			}
+		]
+	},
+	"/wp/v2/categories?_fields=id%2Cname%2Cslug%2Cdescription%2Cparent%2Ccount%2Ctaxonomy&context=edit&hide_empty=false&orderby=id&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "4",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 1,
+				"count": 1,
+				"description": "",
+				"name": "Uncategorized",
+				"slug": "uncategorized",
+				"taxonomy": "category",
+				"parent": 0
+			},
+			{
+				"id": 2,
+				"count": 1,
+				"description": "Cuidados com a saúde",
+				"name": "Saúde e Cuidados",
+				"slug": "saude-e-cuidados",
+				"taxonomy": "category",
+				"parent": 0
+			},
+			{
+				"id": 3,
+				"count": 1,
+				"description": "",
+				"name": "Vacinas",
+				"slug": "vacinas",
+				"taxonomy": "category",
+				"parent": 2
+			},
+			{
+				"id": 4,
+				"count": 1,
+				"description": "",
+				"name": "Raças",
+				"slug": "racas",
+				"taxonomy": "category",
+				"parent": 0
+			}
+		]
+	},
+	"/wp/v2/categories?_fields=id%2Cname%2Cslug%2Cdescription%2Cparent%2Ccount%2Ctaxonomy&hide_empty=false&include=1%2C2%2C3%2C4&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "4",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 4,
+				"count": 1,
+				"description": "",
+				"name": "Raças",
+				"slug": "racas",
+				"taxonomy": "category",
+				"parent": 0
+			},
+			{
+				"id": 2,
+				"count": 1,
+				"description": "Cuidados com a saúde",
+				"name": "Saúde e Cuidados",
+				"slug": "saude-e-cuidados",
+				"taxonomy": "category",
+				"parent": 0
+			},
+			{
+				"id": 1,
+				"count": 1,
+				"description": "",
+				"name": "Uncategorized",
+				"slug": "uncategorized",
+				"taxonomy": "category",
+				"parent": 0
+			},
+			{
+				"id": 3,
+				"count": 1,
+				"description": "",
+				"name": "Vacinas",
+				"slug": "vacinas",
+				"taxonomy": "category",
+				"parent": 2
+			}
+		]
+	},
+	"/wp/v2/categories?_fields=id&hide_empty=false&per_page=1": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "4",
+			"x-wp-totalpages": "4"
+		},
+		"body": [
+			{
+				"id": 4
+			}
+		]
+	},
+	"/wp/v2/comments?_fields=id%2Cpost%2Cparent%2Cauthor_name%2Cauthor_email%2Cstatus%2Cdate_gmt%2Ccontent&context=edit&order=asc&orderby=id&page=1&per_page=100&status=all&type=comment": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 2,
+				"post": 7,
+				"parent": 0,
+				"author_name": "Maria",
+				"author_email": "maria@example.com",
+				"date_gmt": "2026-07-01T10:00:00",
+				"content": {
+					"rendered": "<p>Ótimo <b>texto</b>!</p>\n",
+					"raw": "Ótimo <b>texto</b>!"
+				},
+				"status": "approved"
+			},
+			{
+				"id": 3,
+				"post": 7,
+				"parent": 2,
+				"author_name": "João",
+				"author_email": "joao@example.com",
+				"date_gmt": "2026-11-22T15:09:45",
+				"content": {
+					"rendered": "<p>Concordo.</p>\n",
+					"raw": "Concordo."
+				},
+				"status": "approved"
+			},
+			{
+				"id": 4,
+				"post": 8,
+				"parent": 0,
+				"author_name": "Spam",
+				"author_email": "s@example.com",
+				"date_gmt": "2026-11-22T15:09:45",
+				"content": {
+					"rendered": "<p>Pendente</p>\n",
+					"raw": "Pendente"
+				},
+				"status": "hold"
+			}
+		]
+	},
+	"/wp/v2/faqs?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 20,
+				"date": "2026-11-22T15:48:33",
+				"date_gmt": "2026-11-22T15:48:33",
+				"modified": "2026-11-22T15:48:33",
+				"modified_gmt": "2026-11-22T15:48:33",
+				"slug": "pode-levar-o-cao",
+				"status": "publish",
+				"type": "faq",
+				"title": {
+					"raw": "Pode levar o cão?",
+					"rendered": "Pode levar o cão?"
+				},
+				"content": {
+					"raw": "",
+					"rendered": "",
+					"protected": false,
+					"block_version": 0
+				},
+				"generated_slug": "pode-levar-o-cao"
+			}
+		]
+	},
+	"/wp/v2/faqs?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 20,
+				"date": "2026-11-22T15:48:33",
+				"date_gmt": "2026-11-22T15:48:33",
+				"modified": "2026-11-22T15:48:33",
+				"modified_gmt": "2026-11-22T15:48:33",
+				"slug": "pode-levar-o-cao",
+				"status": "publish",
+				"type": "faq",
+				"title": {
+					"raw": "Pode levar o cão?",
+					"rendered": "Pode levar o cão?"
+				},
+				"content": {
+					"raw": "",
+					"rendered": "",
+					"protected": false,
+					"block_version": 0
+				},
+				"generated_slug": "pode-levar-o-cao"
+			}
+		]
+	},
+	"/wp/v2/faqs?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 20,
+				"date": "2026-11-22T15:48:33",
+				"date_gmt": "2026-11-22T15:48:33",
+				"modified": "2026-11-22T15:48:33",
+				"modified_gmt": "2026-11-22T15:48:33",
+				"slug": "pode-levar-o-cao",
+				"status": "publish",
+				"type": "faq",
+				"title": {
+					"raw": "Pode levar o cão?",
+					"rendered": "Pode levar o cão?"
+				},
+				"content": {
+					"raw": "",
+					"rendered": "",
+					"protected": false,
+					"block_version": 0
+				},
+				"generated_slug": "pode-levar-o-cao"
+			}
+		]
+	},
+	"/wp/v2/faqs?_fields=id&per_page=1&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 20
+			}
+		]
+	},
+	"/wp/v2/media/4?_fields=source_url": {
+		"status": 200,
+		"headers": {},
+		"body": {
+			"source_url": "https://wp.example.com/wp-content/uploads/2026/11/cao.png"
+		}
+	},
+	"/wp/v2/media/5?_fields=source_url": {
+		"status": 200,
+		"headers": {},
+		"body": {
+			"source_url": "https://wp.example.com/wp-content/uploads/2026/11/gato.png"
+		}
+	},
+	"/wp/v2/media?_fields=id%2Csource_url%2Cmime_type%2Calt_text%2Ctitle%2Ccaption%2Cdescription%2Cmedia_details&context=edit&order=asc&orderby=id&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 4,
+				"title": {
+					"raw": "Cão",
+					"rendered": "Cão"
+				},
+				"description": {
+					"raw": "",
+					"rendered": "<p class=\"attachment\"><a href='https://wp.example.com/wp-content/uploads/2026/11/cao.png'><img loading=\"lazy\" decoding=\"async\" width=\"64\" height=\"48\" src=\"https://wp.example.com/wp-content/uploads/2026/11/cao.png\" class=\"attachment-medium size-medium\" alt=\"Um cão caramelo\" /></a></p>\n"
+				},
+				"caption": {
+					"raw": "Foto do cão",
+					"rendered": "<p>Foto do cão</p>\n"
+				},
+				"alt_text": "Um cão caramelo",
+				"mime_type": "image/png",
+				"media_details": {
+					"width": 64,
+					"height": 48,
+					"file": "2026/11/cao.png",
+					"filesize": 157
+				},
+				"source_url": "https://wp.example.com/wp-content/uploads/2026/11/cao.png"
+			},
+			{
+				"id": 5,
+				"title": {
+					"raw": "Gato",
+					"rendered": "Gato"
+				},
+				"description": {
+					"raw": "",
+					"rendered": "<p class=\"attachment\"><a href='https://wp.example.com/wp-content/uploads/2026/11/gato.png'><img loading=\"lazy\" decoding=\"async\" width=\"32\" height=\"32\" src=\"https://wp.example.com/wp-content/uploads/2026/11/gato.png\" class=\"attachment-medium size-medium\" alt=\"\" /></a></p>\n"
+				},
+				"caption": {
+					"raw": "",
+					"rendered": ""
+				},
+				"alt_text": "",
+				"mime_type": "image/png",
+				"media_details": {
+					"width": 32,
+					"height": 32,
+					"file": "2026/11/gato.png",
+					"filesize": 99
+				},
+				"source_url": "https://wp.example.com/wp-content/uploads/2026/11/gato.png"
+			},
+			{
+				"id": 6,
+				"title": {
+					"raw": "Órfã",
+					"rendered": "Órfã"
+				},
+				"description": {
+					"raw": "",
+					"rendered": "<p class=\"attachment\"><a href='https://wp.example.com/wp-content/uploads/2026/11/orfa.png'><img loading=\"lazy\" decoding=\"async\" width=\"16\" height=\"16\" src=\"https://wp.example.com/wp-content/uploads/2026/11/orfa.png\" class=\"attachment-medium size-medium\" alt=\"\" /></a></p>\n"
+				},
+				"caption": {
+					"raw": "",
+					"rendered": ""
+				},
+				"alt_text": "",
+				"mime_type": "image/png",
+				"media_details": {
+					"width": 16,
+					"height": 16,
+					"file": "2026/11/orfa.png",
+					"filesize": 73
+				},
+				"source_url": "https://wp.example.com/wp-content/uploads/2026/11/orfa.png"
+			}
+		]
+	},
+	"/wp/v2/media?_fields=id&per_page=1": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "3"
+		},
+		"body": [
+			{
+				"id": 6
+			}
+		]
+	},
+	"/wp/v2/media?per_page=1": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "3"
+		},
+		"body": []
+	},
+	"/wp/v2/menu-items?_fields=id%2Ctype%2Cobject%2Cobject_id%2Cparent%2Cmenu_order%2Ctitle%2Curl%2Ctarget%2Cclasses&context=edit&menus=8&order=asc&orderby=menu_order&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "5",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 14,
+				"title": {
+					"raw": "Sobre",
+					"rendered": "Sobre"
+				},
+				"url": "https://wp.example.com/sobre/",
+				"type": "post_type",
+				"object": "page",
+				"object_id": 12,
+				"parent": 0,
+				"menu_order": 0,
+				"target": "",
+				"classes": [""]
+			},
+			{
+				"id": 15,
+				"title": {
+					"raw": "Equipe",
+					"rendered": "Equipe"
+				},
+				"url": "https://wp.example.com/sobre/equipe/",
+				"type": "post_type",
+				"object": "page",
+				"object_id": 13,
+				"parent": 14,
+				"menu_order": 2,
+				"target": "",
+				"classes": [""]
+			},
+			{
+				"id": 16,
+				"title": {
+					"raw": "Saúde e Cuidados",
+					"rendered": "Saúde e Cuidados"
+				},
+				"url": "https://wp.example.com/category/saude-e-cuidados/",
+				"type": "taxonomy",
+				"object": "category",
+				"object_id": 2,
+				"parent": 0,
+				"menu_order": 3,
+				"target": "",
+				"classes": [""]
+			},
+			{
+				"id": 17,
+				"title": {
+					"raw": "Instagram",
+					"rendered": "Instagram"
+				},
+				"url": "https://instagram.com/exemplo",
+				"type": "custom",
+				"object": "custom",
+				"object_id": 17,
+				"parent": 0,
+				"menu_order": 4,
+				"target": "_blank",
+				"classes": ["social"]
+			},
+			{
+				"id": 18,
+				"title": {
+					"raw": "Vacinas",
+					"rendered": "Vacinas"
+				},
+				"url": "https://wp.example.com/vacinas-do-filhote/",
+				"type": "post_type",
+				"object": "post",
+				"object_id": 7,
+				"parent": 0,
+				"menu_order": 5,
+				"target": "",
+				"classes": [""]
+			}
+		]
+	},
+	"/wp/v2/menus?_fields=id%2Cname%2Cslug&context=edit&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 8,
+				"name": "Principal",
+				"slug": "principal"
+			}
+		]
+	},
+	"/wp/v2/pages?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "2",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 12,
+				"date": "2026-11-22T15:09:44",
+				"date_gmt": "2026-11-22T15:09:44",
+				"modified": "2026-11-22T15:09:44",
+				"modified_gmt": "2026-11-22T15:09:44",
+				"slug": "sobre",
+				"status": "publish",
+				"type": "page",
+				"title": {
+					"raw": "Sobre",
+					"rendered": "Sobre"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Quem somos.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Quem somos.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Quem somos.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"parent": 0,
+				"menu_order": 0,
+				"meta": {
+					"footnotes": ""
+				},
+				"generated_slug": "sobre"
+			},
+			{
+				"id": 13,
+				"date": "2026-11-22T15:09:44",
+				"date_gmt": "2026-11-22T15:09:44",
+				"modified": "2026-11-22T15:09:44",
+				"modified_gmt": "2026-11-22T15:09:44",
+				"slug": "equipe",
+				"status": "publish",
+				"type": "page",
+				"title": {
+					"raw": "Equipe",
+					"rendered": "Equipe"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Nossa equipe.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Nossa equipe.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Nossa equipe.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"parent": 12,
+				"menu_order": 2,
+				"meta": {
+					"footnotes": ""
+				},
+				"generated_slug": "equipe"
+			}
+		]
+	},
+	"/wp/v2/pages?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 3,
+				"date": "2026-11-22T15:08:05",
+				"date_gmt": "2026-11-22T15:08:05",
+				"modified": "2026-11-22T15:08:05",
+				"modified_gmt": "2026-11-22T15:08:05",
+				"slug": "privacy-policy",
+				"status": "draft",
+				"type": "page",
+				"title": {
+					"raw": "Privacy Policy",
+					"rendered": "Privacy Policy"
+				},
+				"content": {
+					"raw": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Who we are</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Our website address is: https://wp.example.com.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Comments</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor&#8217;s IP address and browser user agent string to help spam detection.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>An anonymized string created from your email address (also called a hash) may be provided to the Gravatar service to see if you are using it. The Gravatar service privacy policy is available here: https://automattic.com/privacy/. After approval of your comment, your profile picture is visible to the public in the context of your comment.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Media</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you upload images to the website, you should avoid uploading images with embedded location data (EXIF GPS) included. Visitors to the website can download and extract any location data from images on the website.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Cookies</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you leave a comment on our site you may opt-in to saving your name, email address and website in cookies. These are for your convenience so that you do not have to fill in your details again when you leave another comment. These cookies will last for one year.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>If you visit our login page, we will set a temporary cookie to determine if your browser accepts cookies. This cookie contains no personal data and is discarded when you close your browser.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>When you log in, we will also set up several cookies to save your login information and your screen display choices. Login cookies last for two days, and screen options cookies last for a year. If you select &quot;Remember Me&quot;, your login will persist for two weeks. If you log out of your account, the login cookies will be removed.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>If you edit or publish an article, an additional cookie will be saved in your browser. This cookie includes no personal data and simply indicates the post ID of the article you just edited. It expires after 1 day.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Embedded content from other websites</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Articles on this site may include embedded content (e.g. videos, images, articles, etc.). Embedded content from other websites behaves in the exact same way as if the visitor has visited the other website.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>These websites may collect data about you, use cookies, embed additional third-party tracking, and monitor your interaction with that embedded content, including tracking your interaction with the embedded content if you have an account and are logged in to that website.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Who we share your data with</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you request a password reset, your IP address will be included in the reset email.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">How long we retain your data</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you leave a comment, the comment and its metadata are retained indefinitely. This is so we can recognize and approve any follow-up comments automatically instead of holding them in a moderation queue.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>For users that register on our website (if any), we also store the personal information they provide in their user profile. All users can see, edit, or delete their personal information at any time (except they cannot change their username). Website administrators can also see and edit that information.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What rights you have over your data</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you have an account on this site, or have left comments, you can request to receive an exported file of the personal data we hold about you, including any data you have provided to us. You can also request that we erase any personal data we hold about you. This does not include any data we are obliged to keep for administrative, legal, or security purposes.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Where your data is sent</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Visitor comments may be checked through an automated spam detection service.</p>\n<!-- /wp:paragraph -->\n",
+					"rendered": "\n<h2 class=\"wp-block-heading\">Who we are</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Our website address is: https://wp.example.com.</p>\n\n\n<h2 class=\"wp-block-heading\">Comments</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor&#8217;s IP address and browser user agent string to help spam detection.</p>\n\n\n<p class=\"wp-block-paragraph\">An anonymized string created from your email address (also called a hash) may be provided to the Gravatar service to see if you are using it. The Gravatar service privacy policy is available here: https://automattic.com/privacy/. After approval of your comment, your profile picture is visible to the public in the context of your comment.</p>\n\n\n<h2 class=\"wp-block-heading\">Media</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you upload images to the website, you should avoid uploading images with embedded location data (EXIF GPS) included. Visitors to the website can download and extract any location data from images on the website.</p>\n\n\n<h2 class=\"wp-block-heading\">Cookies</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you leave a comment on our site you may opt-in to saving your name, email address and website in cookies. These are for your convenience so that you do not have to fill in your details again when you leave another comment. These cookies will last for one year.</p>\n\n\n<p class=\"wp-block-paragraph\">If you visit our login page, we will set a temporary cookie to determine if your browser accepts cookies. This cookie contains no personal data and is discarded when you close your browser.</p>\n\n\n<p class=\"wp-block-paragraph\">When you log in, we will also set up several cookies to save your login information and your screen display choices. Login cookies last for two days, and screen options cookies last for a year. If you select &quot;Remember Me&quot;, your login will persist for two weeks. If you log out of your account, the login cookies will be removed.</p>\n\n\n<p class=\"wp-block-paragraph\">If you edit or publish an article, an additional cookie will be saved in your browser. This cookie includes no personal data and simply indicates the post ID of the article you just edited. It expires after 1 day.</p>\n\n\n<h2 class=\"wp-block-heading\">Embedded content from other websites</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Articles on this site may include embedded content (e.g. videos, images, articles, etc.). Embedded content from other websites behaves in the exact same way as if the visitor has visited the other website.</p>\n\n\n<p class=\"wp-block-paragraph\">These websites may collect data about you, use cookies, embed additional third-party tracking, and monitor your interaction with that embedded content, including tracking your interaction with the embedded content if you have an account and are logged in to that website.</p>\n\n\n<h2 class=\"wp-block-heading\">Who we share your data with</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you request a password reset, your IP address will be included in the reset email.</p>\n\n\n<h2 class=\"wp-block-heading\">How long we retain your data</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you leave a comment, the comment and its metadata are retained indefinitely. This is so we can recognize and approve any follow-up comments automatically instead of holding them in a moderation queue.</p>\n\n\n<p class=\"wp-block-paragraph\">For users that register on our website (if any), we also store the personal information they provide in their user profile. All users can see, edit, or delete their personal information at any time (except they cannot change their username). Website administrators can also see and edit that information.</p>\n\n\n<h2 class=\"wp-block-heading\">What rights you have over your data</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you have an account on this site, or have left comments, you can request to receive an exported file of the personal data we hold about you, including any data you have provided to us. You can also request that we erase any personal data we hold about you. This does not include any data we are obliged to keep for administrative, legal, or security purposes.</p>\n\n\n<h2 class=\"wp-block-heading\">Where your data is sent</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Visitor comments may be checked through an automated spam detection service.</p>\n\n",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Who we are Suggested text: Our website address is: https://wp.example.com. Comments Suggested text: When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor&#8217;s IP address and browser user agent string to help spam detection. An anonymized string created from your email address (also called a [&hellip;]</p>\n",
+					"protected": false
+				},
+				"author": 1,
+				"parent": 0,
+				"menu_order": 0,
+				"meta": {
+					"footnotes": ""
+				},
+				"generated_slug": "privacy-policy"
+			},
+			{
+				"id": 12,
+				"date": "2026-11-22T15:09:44",
+				"date_gmt": "2026-11-22T15:09:44",
+				"modified": "2026-11-22T15:09:44",
+				"modified_gmt": "2026-11-22T15:09:44",
+				"slug": "sobre",
+				"status": "publish",
+				"type": "page",
+				"title": {
+					"raw": "Sobre",
+					"rendered": "Sobre"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Quem somos.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Quem somos.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Quem somos.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"parent": 0,
+				"menu_order": 0,
+				"meta": {
+					"footnotes": ""
+				},
+				"generated_slug": "sobre"
+			},
+			{
+				"id": 13,
+				"date": "2026-11-22T15:09:44",
+				"date_gmt": "2026-11-22T15:09:44",
+				"modified": "2026-11-22T15:09:44",
+				"modified_gmt": "2026-11-22T15:09:44",
+				"slug": "equipe",
+				"status": "publish",
+				"type": "page",
+				"title": {
+					"raw": "Equipe",
+					"rendered": "Equipe"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Nossa equipe.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Nossa equipe.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Nossa equipe.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"parent": 12,
+				"menu_order": 2,
+				"meta": {
+					"footnotes": ""
+				},
+				"generated_slug": "equipe"
+			}
+		]
+	},
+	"/wp/v2/pages?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 3,
+				"date": "2026-11-22T15:08:05",
+				"date_gmt": "2026-11-22T15:08:05",
+				"modified": "2026-11-22T15:08:05",
+				"modified_gmt": "2026-11-22T15:08:05",
+				"slug": "privacy-policy",
+				"status": "draft",
+				"type": "page",
+				"title": {
+					"raw": "Privacy Policy",
+					"rendered": "Privacy Policy"
+				},
+				"content": {
+					"raw": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Who we are</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Our website address is: https://wp.example.com.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Comments</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor&#8217;s IP address and browser user agent string to help spam detection.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>An anonymized string created from your email address (also called a hash) may be provided to the Gravatar service to see if you are using it. The Gravatar service privacy policy is available here: https://automattic.com/privacy/. After approval of your comment, your profile picture is visible to the public in the context of your comment.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Media</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you upload images to the website, you should avoid uploading images with embedded location data (EXIF GPS) included. Visitors to the website can download and extract any location data from images on the website.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Cookies</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you leave a comment on our site you may opt-in to saving your name, email address and website in cookies. These are for your convenience so that you do not have to fill in your details again when you leave another comment. These cookies will last for one year.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>If you visit our login page, we will set a temporary cookie to determine if your browser accepts cookies. This cookie contains no personal data and is discarded when you close your browser.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>When you log in, we will also set up several cookies to save your login information and your screen display choices. Login cookies last for two days, and screen options cookies last for a year. If you select &quot;Remember Me&quot;, your login will persist for two weeks. If you log out of your account, the login cookies will be removed.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>If you edit or publish an article, an additional cookie will be saved in your browser. This cookie includes no personal data and simply indicates the post ID of the article you just edited. It expires after 1 day.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Embedded content from other websites</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Articles on this site may include embedded content (e.g. videos, images, articles, etc.). Embedded content from other websites behaves in the exact same way as if the visitor has visited the other website.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>These websites may collect data about you, use cookies, embed additional third-party tracking, and monitor your interaction with that embedded content, including tracking your interaction with the embedded content if you have an account and are logged in to that website.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Who we share your data with</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you request a password reset, your IP address will be included in the reset email.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">How long we retain your data</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you leave a comment, the comment and its metadata are retained indefinitely. This is so we can recognize and approve any follow-up comments automatically instead of holding them in a moderation queue.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>For users that register on our website (if any), we also store the personal information they provide in their user profile. All users can see, edit, or delete their personal information at any time (except they cannot change their username). Website administrators can also see and edit that information.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What rights you have over your data</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you have an account on this site, or have left comments, you can request to receive an exported file of the personal data we hold about you, including any data you have provided to us. You can also request that we erase any personal data we hold about you. This does not include any data we are obliged to keep for administrative, legal, or security purposes.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Where your data is sent</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Visitor comments may be checked through an automated spam detection service.</p>\n<!-- /wp:paragraph -->\n",
+					"rendered": "\n<h2 class=\"wp-block-heading\">Who we are</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Our website address is: https://wp.example.com.</p>\n\n\n<h2 class=\"wp-block-heading\">Comments</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor&#8217;s IP address and browser user agent string to help spam detection.</p>\n\n\n<p class=\"wp-block-paragraph\">An anonymized string created from your email address (also called a hash) may be provided to the Gravatar service to see if you are using it. The Gravatar service privacy policy is available here: https://automattic.com/privacy/. After approval of your comment, your profile picture is visible to the public in the context of your comment.</p>\n\n\n<h2 class=\"wp-block-heading\">Media</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you upload images to the website, you should avoid uploading images with embedded location data (EXIF GPS) included. Visitors to the website can download and extract any location data from images on the website.</p>\n\n\n<h2 class=\"wp-block-heading\">Cookies</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you leave a comment on our site you may opt-in to saving your name, email address and website in cookies. These are for your convenience so that you do not have to fill in your details again when you leave another comment. These cookies will last for one year.</p>\n\n\n<p class=\"wp-block-paragraph\">If you visit our login page, we will set a temporary cookie to determine if your browser accepts cookies. This cookie contains no personal data and is discarded when you close your browser.</p>\n\n\n<p class=\"wp-block-paragraph\">When you log in, we will also set up several cookies to save your login information and your screen display choices. Login cookies last for two days, and screen options cookies last for a year. If you select &quot;Remember Me&quot;, your login will persist for two weeks. If you log out of your account, the login cookies will be removed.</p>\n\n\n<p class=\"wp-block-paragraph\">If you edit or publish an article, an additional cookie will be saved in your browser. This cookie includes no personal data and simply indicates the post ID of the article you just edited. It expires after 1 day.</p>\n\n\n<h2 class=\"wp-block-heading\">Embedded content from other websites</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Articles on this site may include embedded content (e.g. videos, images, articles, etc.). Embedded content from other websites behaves in the exact same way as if the visitor has visited the other website.</p>\n\n\n<p class=\"wp-block-paragraph\">These websites may collect data about you, use cookies, embed additional third-party tracking, and monitor your interaction with that embedded content, including tracking your interaction with the embedded content if you have an account and are logged in to that website.</p>\n\n\n<h2 class=\"wp-block-heading\">Who we share your data with</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you request a password reset, your IP address will be included in the reset email.</p>\n\n\n<h2 class=\"wp-block-heading\">How long we retain your data</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you leave a comment, the comment and its metadata are retained indefinitely. This is so we can recognize and approve any follow-up comments automatically instead of holding them in a moderation queue.</p>\n\n\n<p class=\"wp-block-paragraph\">For users that register on our website (if any), we also store the personal information they provide in their user profile. All users can see, edit, or delete their personal information at any time (except they cannot change their username). Website administrators can also see and edit that information.</p>\n\n\n<h2 class=\"wp-block-heading\">What rights you have over your data</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>If you have an account on this site, or have left comments, you can request to receive an exported file of the personal data we hold about you, including any data you have provided to us. You can also request that we erase any personal data we hold about you. This does not include any data we are obliged to keep for administrative, legal, or security purposes.</p>\n\n\n<h2 class=\"wp-block-heading\">Where your data is sent</h2>\n\n\n<p class=\"wp-block-paragraph\"><strong class=\"privacy-policy-tutorial\">Suggested text: </strong>Visitor comments may be checked through an automated spam detection service.</p>\n\n",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Who we are Suggested text: Our website address is: https://wp.example.com. Comments Suggested text: When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor&#8217;s IP address and browser user agent string to help spam detection. An anonymized string created from your email address (also called a [&hellip;]</p>\n",
+					"protected": false
+				},
+				"author": 1,
+				"parent": 0,
+				"menu_order": 0,
+				"meta": {
+					"footnotes": ""
+				},
+				"generated_slug": "privacy-policy"
+			},
+			{
+				"id": 12,
+				"date": "2026-11-22T15:09:44",
+				"date_gmt": "2026-11-22T15:09:44",
+				"modified": "2026-11-22T15:09:44",
+				"modified_gmt": "2026-11-22T15:09:44",
+				"slug": "sobre",
+				"status": "publish",
+				"type": "page",
+				"title": {
+					"raw": "Sobre",
+					"rendered": "Sobre"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Quem somos.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Quem somos.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Quem somos.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"parent": 0,
+				"menu_order": 0,
+				"meta": {
+					"footnotes": ""
+				},
+				"generated_slug": "sobre"
+			},
+			{
+				"id": 13,
+				"date": "2026-11-22T15:09:44",
+				"date_gmt": "2026-11-22T15:09:44",
+				"modified": "2026-11-22T15:09:44",
+				"modified_gmt": "2026-11-22T15:09:44",
+				"slug": "equipe",
+				"status": "publish",
+				"type": "page",
+				"title": {
+					"raw": "Equipe",
+					"rendered": "Equipe"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Nossa equipe.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Nossa equipe.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Nossa equipe.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"parent": 12,
+				"menu_order": 2,
+				"meta": {
+					"footnotes": ""
+				},
+				"generated_slug": "equipe"
+			}
+		]
+	},
+	"/wp/v2/pages?_fields=author&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"author": 1
+			},
+			{
+				"author": 0
+			},
+			{
+				"author": 0
+			}
+		]
+	},
+	"/wp/v2/pages?_fields=id&per_page=1&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "3"
+		},
+		"body": [
+			{
+				"id": 12
+			}
+		]
+	},
+	"/wp/v2/pages?per_page=1": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "2",
+			"x-wp-totalpages": "2"
+		},
+		"body": []
+	},
+	"/wp/v2/posts?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Ccategories%2Ctags%2Cracas&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 7,
+				"date": "2026-06-30T08:00:00",
+				"date_gmt": "2026-06-30T08:00:00",
+				"modified": "2026-06-30T08:00:00",
+				"modified_gmt": "2026-06-30T08:00:00",
+				"slug": "vacinas-do-filhote",
+				"status": "publish",
+				"type": "post",
+				"title": {
+					"raw": "Vacinas do filhote",
+					"rendered": "Vacinas do filhote"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph -->\n<p>Vacinar o <strong>filhote</strong> protege contra doenças graves. Veja também <a href=\"https://wp.example.com/racas-de-caes/\">as raças</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Quando vacinar</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Aos 45 dias</li>\n<!-- /wp:list-item -->\n\n<!-- wp:list-item -->\n<li>Reforço anual</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n<!-- wp:image {\"id\":4,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://wp.example.com/wp-content/uploads/2026/11/cao.png\" alt=\"Um cão caramelo\" class=\"wp-image-4\"/><figcaption class=\"wp-element-caption\">Foto do cão</figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"type\":\"video\",\"providerNameSlug\":\"youtube\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\n</div></figure>\n<!-- /wp:embed -->",
+					"rendered": "\n<p class=\"wp-block-paragraph\">Vacinar o <strong>filhote</strong> protege contra doenças graves. Veja também <a href=\"https://wp.example.com/racas-de-caes/\">as raças</a>.</p>\n\n\n\n<h2 class=\"wp-block-heading\">Quando vacinar</h2>\n\n\n\n<ul class=\"wp-block-list\">\n<li>Aos 45 dias</li>\n\n\n\n<li>Reforço anual</li>\n</ul>\n\n\n\n<figure class=\"wp-block-image size-full\"><img loading=\"lazy\" decoding=\"async\" width=\"64\" height=\"48\" src=\"https://wp.example.com/wp-content/uploads/2026/11/cao.png\" alt=\"Um cão caramelo\" class=\"wp-image-4\"/><figcaption class=\"wp-element-caption\">Foto do cão</figcaption></figure>\n\n\n\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\n<iframe loading=\"lazy\" title=\"Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)\" width=\"500\" height=\"281\" src=\"https://www.youtube.com/embed/dQw4w9WgXcQ?feature=oembed\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>\n</div></figure>\n",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "Quando vacinar o filhote",
+					"rendered": "<p>Quando vacinar o filhote</p>\n",
+					"protected": false
+				},
+				"author": 1,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "Vacinas do filhote: o calendário completo",
+					"_yoast_wpseo_metadesc": "Veja quando vacinar o filhote e quais reforços ele precisa.",
+					"footnotes": ""
+				},
+				"categories": [3],
+				"tags": [5],
+				"racas": [7],
+				"generated_slug": "vacinas-do-filhote",
+				"_embedded": {
+					"wp:featuredmedia": [
+						{
+							"id": 4,
+							"date": "2026-11-22T15:08:24",
+							"slug": "cao",
+							"type": "attachment",
+							"title": {
+								"rendered": "Cão"
+							},
+							"author": 0,
+							"featured_media": 0,
+							"caption": {
+								"rendered": "<p>Foto do cão</p>\n"
+							},
+							"alt_text": "Um cão caramelo",
+							"media_type": "image",
+							"mime_type": "image/png",
+							"media_details": {
+								"width": 64,
+								"height": 48,
+								"file": "2026/11/cao.png",
+								"filesize": 157
+							},
+							"source_url": "https://wp.example.com/wp-content/uploads/2026/11/cao.png"
+						}
+					]
+				}
+			},
+			{
+				"id": 8,
+				"date": "2026-06-23T08:00:00",
+				"date_gmt": "2026-06-23T08:00:00",
+				"modified": "2026-06-23T08:00:00",
+				"modified_gmt": "2026-06-23T08:00:00",
+				"slug": "racas-de-caes",
+				"status": "publish",
+				"type": "post",
+				"title": {
+					"raw": "Raças de cães",
+					"rendered": "Raças de cães"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph -->\n<p>Labrador, golden e vira-lata caramelo.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":5} -->\n<figure class=\"wp-block-image\"><img src=\"https://wp.example.com/wp-content/uploads/2026/11/gato.png\" alt=\"\" class=\"wp-image-5\"/></figure>\n<!-- /wp:image -->",
+					"rendered": "\n<p class=\"wp-block-paragraph\">Labrador, golden e vira-lata caramelo.</p>\n\n\n\n<figure class=\"wp-block-image\"><img loading=\"lazy\" decoding=\"async\" width=\"32\" height=\"32\" src=\"https://wp.example.com/wp-content/uploads/2026/11/gato.png\" alt=\"\" class=\"wp-image-5\"/></figure>\n",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Labrador, golden e vira-lata caramelo.</p>\n",
+					"protected": false
+				},
+				"author": 2,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [4, 2],
+				"tags": [5, 6],
+				"racas": [],
+				"generated_slug": "racas-de-caes"
+			},
+			{
+				"id": 21,
+				"date": "2026-11-22T15:48:33",
+				"date_gmt": "2026-11-22T15:48:33",
+				"modified": "2026-11-22T15:48:33",
+				"modified_gmt": "2026-11-22T15:48:33",
+				"slug": "promocao-de-racao",
+				"status": "publish",
+				"type": "post",
+				"title": {
+					"raw": "Promoção de ração",
+					"rendered": "Promoção de ração"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Desconto.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Desconto.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Desconto.</p>\n",
+					"protected": false
+				},
+				"author": 3,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [1],
+				"tags": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+				"racas": [],
+				"generated_slug": "promocao-de-racao"
+			}
+		]
+	},
+	"/wp/v2/posts?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Ccategories%2Ctags%2Cracas&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "6",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 7,
+				"date": "2026-06-30T08:00:00",
+				"date_gmt": "2026-06-30T08:00:00",
+				"modified": "2026-06-30T08:00:00",
+				"modified_gmt": "2026-06-30T08:00:00",
+				"slug": "vacinas-do-filhote",
+				"status": "publish",
+				"type": "post",
+				"title": {
+					"raw": "Vacinas do filhote",
+					"rendered": "Vacinas do filhote"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph -->\n<p>Vacinar o <strong>filhote</strong> protege contra doenças graves. Veja também <a href=\"https://wp.example.com/racas-de-caes/\">as raças</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Quando vacinar</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Aos 45 dias</li>\n<!-- /wp:list-item -->\n\n<!-- wp:list-item -->\n<li>Reforço anual</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n<!-- wp:image {\"id\":4,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://wp.example.com/wp-content/uploads/2026/11/cao.png\" alt=\"Um cão caramelo\" class=\"wp-image-4\"/><figcaption class=\"wp-element-caption\">Foto do cão</figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"type\":\"video\",\"providerNameSlug\":\"youtube\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\n</div></figure>\n<!-- /wp:embed -->",
+					"rendered": "\n<p class=\"wp-block-paragraph\">Vacinar o <strong>filhote</strong> protege contra doenças graves. Veja também <a href=\"https://wp.example.com/racas-de-caes/\">as raças</a>.</p>\n\n\n\n<h2 class=\"wp-block-heading\">Quando vacinar</h2>\n\n\n\n<ul class=\"wp-block-list\">\n<li>Aos 45 dias</li>\n\n\n\n<li>Reforço anual</li>\n</ul>\n\n\n\n<figure class=\"wp-block-image size-full\"><img loading=\"lazy\" decoding=\"async\" width=\"64\" height=\"48\" src=\"https://wp.example.com/wp-content/uploads/2026/11/cao.png\" alt=\"Um cão caramelo\" class=\"wp-image-4\"/><figcaption class=\"wp-element-caption\">Foto do cão</figcaption></figure>\n\n\n\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\n<iframe loading=\"lazy\" title=\"Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)\" width=\"500\" height=\"281\" src=\"https://www.youtube.com/embed/dQw4w9WgXcQ?feature=oembed\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>\n</div></figure>\n",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "Quando vacinar o filhote",
+					"rendered": "<p>Quando vacinar o filhote</p>\n",
+					"protected": false
+				},
+				"author": 1,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "Vacinas do filhote: o calendário completo",
+					"_yoast_wpseo_metadesc": "Veja quando vacinar o filhote e quais reforços ele precisa.",
+					"footnotes": ""
+				},
+				"categories": [3],
+				"tags": [5],
+				"racas": [7],
+				"generated_slug": "vacinas-do-filhote",
+				"_embedded": {
+					"wp:featuredmedia": [
+						{
+							"id": 4,
+							"date": "2026-11-22T15:08:24",
+							"slug": "cao",
+							"type": "attachment",
+							"title": {
+								"rendered": "Cão"
+							},
+							"author": 0,
+							"featured_media": 0,
+							"caption": {
+								"rendered": "<p>Foto do cão</p>\n"
+							},
+							"alt_text": "Um cão caramelo",
+							"media_type": "image",
+							"mime_type": "image/png",
+							"media_details": {
+								"width": 64,
+								"height": 48,
+								"file": "2026/11/cao.png",
+								"filesize": 157
+							},
+							"source_url": "https://wp.example.com/wp-content/uploads/2026/11/cao.png"
+						}
+					]
+				}
+			},
+			{
+				"id": 8,
+				"date": "2026-06-23T08:00:00",
+				"date_gmt": "2026-06-23T08:00:00",
+				"modified": "2026-06-23T08:00:00",
+				"modified_gmt": "2026-06-23T08:00:00",
+				"slug": "racas-de-caes",
+				"status": "publish",
+				"type": "post",
+				"title": {
+					"raw": "Raças de cães",
+					"rendered": "Raças de cães"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph -->\n<p>Labrador, golden e vira-lata caramelo.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":5} -->\n<figure class=\"wp-block-image\"><img src=\"https://wp.example.com/wp-content/uploads/2026/11/gato.png\" alt=\"\" class=\"wp-image-5\"/></figure>\n<!-- /wp:image -->",
+					"rendered": "\n<p class=\"wp-block-paragraph\">Labrador, golden e vira-lata caramelo.</p>\n\n\n\n<figure class=\"wp-block-image\"><img loading=\"lazy\" decoding=\"async\" width=\"32\" height=\"32\" src=\"https://wp.example.com/wp-content/uploads/2026/11/gato.png\" alt=\"\" class=\"wp-image-5\"/></figure>\n",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Labrador, golden e vira-lata caramelo.</p>\n",
+					"protected": false
+				},
+				"author": 2,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [4, 2],
+				"tags": [5, 6],
+				"racas": [],
+				"generated_slug": "racas-de-caes"
+			},
+			{
+				"id": 9,
+				"date": "2026-11-22T15:09:43",
+				"date_gmt": "2026-11-22T15:09:43",
+				"modified": "2026-11-22T15:09:43",
+				"modified_gmt": "2026-11-22T15:09:43",
+				"slug": "",
+				"status": "draft",
+				"type": "post",
+				"title": {
+					"raw": "Rascunho sobre ração",
+					"rendered": "Rascunho sobre ração"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Em breve.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Em breve.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Em breve.</p>\n",
+					"protected": false
+				},
+				"author": 2,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [1],
+				"tags": [],
+				"racas": [],
+				"generated_slug": "rascunho-sobre-racao"
+			},
+			{
+				"id": 10,
+				"date": "2026-11-22T15:09:43",
+				"date_gmt": "2026-11-22T15:09:43",
+				"modified": "2026-11-22T15:09:43",
+				"modified_gmt": "2026-11-22T15:09:43",
+				"slug": "nota-privada",
+				"status": "private",
+				"type": "post",
+				"title": {
+					"raw": "Nota privada",
+					"rendered": "Nota privada"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Só para a equipe.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Só para a equipe.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Só para a equipe.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [1],
+				"tags": [],
+				"racas": [],
+				"generated_slug": "nota-privada"
+			},
+			{
+				"id": 11,
+				"date": "2027-01-10T08:00:00",
+				"date_gmt": "2027-01-10T08:00:00",
+				"modified": "2027-01-10T08:00:00",
+				"modified_gmt": "2027-01-10T08:00:00",
+				"slug": "post-agendado",
+				"status": "future",
+				"type": "post",
+				"title": {
+					"raw": "Post agendado",
+					"rendered": "Post agendado"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Ainda não saiu.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Ainda não saiu.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Ainda não saiu.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [1],
+				"tags": [],
+				"racas": [],
+				"generated_slug": "post-agendado"
+			},
+			{
+				"id": 21,
+				"date": "2026-11-22T15:48:33",
+				"date_gmt": "2026-11-22T15:48:33",
+				"modified": "2026-11-22T15:48:33",
+				"modified_gmt": "2026-11-22T15:48:33",
+				"slug": "promocao-de-racao",
+				"status": "publish",
+				"type": "post",
+				"title": {
+					"raw": "Promoção de ração",
+					"rendered": "Promoção de ração"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Desconto.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Desconto.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Desconto.</p>\n",
+					"protected": false
+				},
+				"author": 3,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [1],
+				"tags": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+				"racas": [],
+				"generated_slug": "promocao-de-racao"
+			}
+		]
+	},
+	"/wp/v2/posts?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Ccategories%2Ctags%2Cracas&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "6",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 7,
+				"date": "2026-06-30T08:00:00",
+				"date_gmt": "2026-06-30T08:00:00",
+				"modified": "2026-06-30T08:00:00",
+				"modified_gmt": "2026-06-30T08:00:00",
+				"slug": "vacinas-do-filhote",
+				"status": "publish",
+				"type": "post",
+				"title": {
+					"raw": "Vacinas do filhote",
+					"rendered": "Vacinas do filhote"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph -->\n<p>Vacinar o <strong>filhote</strong> protege contra doenças graves. Veja também <a href=\"https://wp.example.com/racas-de-caes/\">as raças</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Quando vacinar</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Aos 45 dias</li>\n<!-- /wp:list-item -->\n\n<!-- wp:list-item -->\n<li>Reforço anual</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n<!-- wp:image {\"id\":4,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://wp.example.com/wp-content/uploads/2026/11/cao.png\" alt=\"Um cão caramelo\" class=\"wp-image-4\"/><figcaption class=\"wp-element-caption\">Foto do cão</figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"type\":\"video\",\"providerNameSlug\":\"youtube\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\n</div></figure>\n<!-- /wp:embed -->",
+					"rendered": "\n<p class=\"wp-block-paragraph\">Vacinar o <strong>filhote</strong> protege contra doenças graves. Veja também <a href=\"https://wp.example.com/racas-de-caes/\">as raças</a>.</p>\n\n\n\n<h2 class=\"wp-block-heading\">Quando vacinar</h2>\n\n\n\n<ul class=\"wp-block-list\">\n<li>Aos 45 dias</li>\n\n\n\n<li>Reforço anual</li>\n</ul>\n\n\n\n<figure class=\"wp-block-image size-full\"><img loading=\"lazy\" decoding=\"async\" width=\"64\" height=\"48\" src=\"https://wp.example.com/wp-content/uploads/2026/11/cao.png\" alt=\"Um cão caramelo\" class=\"wp-image-4\"/><figcaption class=\"wp-element-caption\">Foto do cão</figcaption></figure>\n\n\n\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\n<iframe loading=\"lazy\" title=\"Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)\" width=\"500\" height=\"281\" src=\"https://www.youtube.com/embed/dQw4w9WgXcQ?feature=oembed\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>\n</div></figure>\n",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "Quando vacinar o filhote",
+					"rendered": "<p>Quando vacinar o filhote</p>\n",
+					"protected": false
+				},
+				"author": 1,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "Vacinas do filhote: o calendário completo",
+					"_yoast_wpseo_metadesc": "Veja quando vacinar o filhote e quais reforços ele precisa.",
+					"footnotes": ""
+				},
+				"categories": [3],
+				"tags": [5],
+				"racas": [7],
+				"generated_slug": "vacinas-do-filhote",
+				"_embedded": {
+					"wp:featuredmedia": [
+						{
+							"id": 4,
+							"date": "2026-11-22T15:08:24",
+							"slug": "cao",
+							"type": "attachment",
+							"title": {
+								"rendered": "Cão"
+							},
+							"author": 0,
+							"featured_media": 0,
+							"caption": {
+								"rendered": "<p>Foto do cão</p>\n"
+							},
+							"alt_text": "Um cão caramelo",
+							"media_type": "image",
+							"mime_type": "image/png",
+							"media_details": {
+								"width": 64,
+								"height": 48,
+								"file": "2026/11/cao.png",
+								"filesize": 157
+							},
+							"source_url": "https://wp.example.com/wp-content/uploads/2026/11/cao.png"
+						}
+					]
+				}
+			},
+			{
+				"id": 8,
+				"date": "2026-06-23T08:00:00",
+				"date_gmt": "2026-06-23T08:00:00",
+				"modified": "2026-06-23T08:00:00",
+				"modified_gmt": "2026-06-23T08:00:00",
+				"slug": "racas-de-caes",
+				"status": "publish",
+				"type": "post",
+				"title": {
+					"raw": "Raças de cães",
+					"rendered": "Raças de cães"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph -->\n<p>Labrador, golden e vira-lata caramelo.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":5} -->\n<figure class=\"wp-block-image\"><img src=\"https://wp.example.com/wp-content/uploads/2026/11/gato.png\" alt=\"\" class=\"wp-image-5\"/></figure>\n<!-- /wp:image -->",
+					"rendered": "\n<p class=\"wp-block-paragraph\">Labrador, golden e vira-lata caramelo.</p>\n\n\n\n<figure class=\"wp-block-image\"><img loading=\"lazy\" decoding=\"async\" width=\"32\" height=\"32\" src=\"https://wp.example.com/wp-content/uploads/2026/11/gato.png\" alt=\"\" class=\"wp-image-5\"/></figure>\n",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Labrador, golden e vira-lata caramelo.</p>\n",
+					"protected": false
+				},
+				"author": 2,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [4, 2],
+				"tags": [5, 6],
+				"racas": [],
+				"generated_slug": "racas-de-caes"
+			},
+			{
+				"id": 9,
+				"date": "2026-11-22T15:09:43",
+				"date_gmt": "2026-11-22T15:09:43",
+				"modified": "2026-11-22T15:09:43",
+				"modified_gmt": "2026-11-22T15:09:43",
+				"slug": "",
+				"status": "draft",
+				"type": "post",
+				"title": {
+					"raw": "Rascunho sobre ração",
+					"rendered": "Rascunho sobre ração"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Em breve.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Em breve.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Em breve.</p>\n",
+					"protected": false
+				},
+				"author": 2,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [1],
+				"tags": [],
+				"racas": [],
+				"generated_slug": "rascunho-sobre-racao"
+			},
+			{
+				"id": 10,
+				"date": "2026-11-22T15:09:43",
+				"date_gmt": "2026-11-22T15:09:43",
+				"modified": "2026-11-22T15:09:43",
+				"modified_gmt": "2026-11-22T15:09:43",
+				"slug": "nota-privada",
+				"status": "private",
+				"type": "post",
+				"title": {
+					"raw": "Nota privada",
+					"rendered": "Nota privada"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Só para a equipe.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Só para a equipe.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Só para a equipe.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [1],
+				"tags": [],
+				"racas": [],
+				"generated_slug": "nota-privada"
+			},
+			{
+				"id": 11,
+				"date": "2027-01-10T08:00:00",
+				"date_gmt": "2027-01-10T08:00:00",
+				"modified": "2027-01-10T08:00:00",
+				"modified_gmt": "2027-01-10T08:00:00",
+				"slug": "post-agendado",
+				"status": "future",
+				"type": "post",
+				"title": {
+					"raw": "Post agendado",
+					"rendered": "Post agendado"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Ainda não saiu.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Ainda não saiu.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Ainda não saiu.</p>\n",
+					"protected": false
+				},
+				"author": 0,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [1],
+				"tags": [],
+				"racas": [],
+				"generated_slug": "post-agendado"
+			},
+			{
+				"id": 21,
+				"date": "2026-11-22T15:48:33",
+				"date_gmt": "2026-11-22T15:48:33",
+				"modified": "2026-11-22T15:48:33",
+				"modified_gmt": "2026-11-22T15:48:33",
+				"slug": "promocao-de-racao",
+				"status": "publish",
+				"type": "post",
+				"title": {
+					"raw": "Promoção de ração",
+					"rendered": "Promoção de ração"
+				},
+				"content": {
+					"raw": "<!-- wp:paragraph --><p>Desconto.</p><!-- /wp:paragraph -->",
+					"rendered": "<p class=\"wp-block-paragraph\">Desconto.</p>",
+					"protected": false,
+					"block_version": 1
+				},
+				"excerpt": {
+					"raw": "",
+					"rendered": "<p>Desconto.</p>\n",
+					"protected": false
+				},
+				"author": 3,
+				"meta": {
+					"_yoast_wpseo_focuskw": "",
+					"_yoast_wpseo_title": "",
+					"_yoast_wpseo_metadesc": "",
+					"footnotes": ""
+				},
+				"categories": [1],
+				"tags": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+				"racas": [],
+				"generated_slug": "promocao-de-racao"
+			}
+		]
+	},
+	"/wp/v2/posts?_fields=author&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "6",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"author": 1
+			},
+			{
+				"author": 2
+			},
+			{
+				"author": 2
+			},
+			{
+				"author": 0
+			},
+			{
+				"author": 0
+			},
+			{
+				"author": 3
+			}
+		]
+	},
+	"/wp/v2/posts?_fields=id&per_page=1&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "6",
+			"x-wp-totalpages": "6"
+		},
+		"body": [
+			{
+				"id": 11
+			}
+		]
+	},
+	"/wp/v2/posts?per_page=1": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "3"
+		},
+		"body": []
+	},
+	"/wp/v2/racas?_fields=id%2Cname%2Cslug%2Cdescription%2Cparent%2Ccount%2Ctaxonomy&context=edit&hide_empty=false&orderby=id&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 7,
+				"count": 1,
+				"description": "",
+				"name": "Labrador",
+				"slug": "labrador",
+				"taxonomy": "raca"
+			}
+		]
+	},
+	"/wp/v2/racas?_fields=id%2Cname%2Cslug%2Cdescription%2Cparent%2Ccount%2Ctaxonomy&hide_empty=false&include=7&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 7,
+				"count": 1,
+				"description": "",
+				"name": "Labrador",
+				"slug": "labrador",
+				"taxonomy": "raca"
+			}
+		]
+	},
+	"/wp/v2/racas?_fields=id&hide_empty=false&per_page=1": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 7
+			}
+		]
+	},
+	"/wp/v2/settings?_fields=title%2Cdescription%2Csite_logo%2Csite_icon": {
+		"status": 200,
+		"headers": {},
+		"body": {
+			"title": "Cão Local",
+			"description": "Tudo sobre cães",
+			"site_logo": 4,
+			"site_icon": 5
+		}
+	},
+	"/wp/v2/tags?_fields=id%2Cname%2Cslug%2Cdescription%2Cparent%2Ccount%2Ctaxonomy&context=edit&hide_empty=false&orderby=id&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "14",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 5,
+				"count": 2,
+				"description": "",
+				"name": "Filhote",
+				"slug": "filhote",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 6,
+				"count": 1,
+				"description": "",
+				"name": "Idoso",
+				"slug": "idoso",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 9,
+				"count": 1,
+				"description": "",
+				"name": "t01",
+				"slug": "t01",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 10,
+				"count": 1,
+				"description": "",
+				"name": "t02",
+				"slug": "t02",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 11,
+				"count": 1,
+				"description": "",
+				"name": "t03",
+				"slug": "t03",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 12,
+				"count": 1,
+				"description": "",
+				"name": "t04",
+				"slug": "t04",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 13,
+				"count": 1,
+				"description": "",
+				"name": "t05",
+				"slug": "t05",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 14,
+				"count": 1,
+				"description": "",
+				"name": "t06",
+				"slug": "t06",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 15,
+				"count": 1,
+				"description": "",
+				"name": "t07",
+				"slug": "t07",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 16,
+				"count": 1,
+				"description": "",
+				"name": "t08",
+				"slug": "t08",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 17,
+				"count": 1,
+				"description": "",
+				"name": "t09",
+				"slug": "t09",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 18,
+				"count": 1,
+				"description": "",
+				"name": "t10",
+				"slug": "t10",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 19,
+				"count": 1,
+				"description": "",
+				"name": "t11",
+				"slug": "t11",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 20,
+				"count": 1,
+				"description": "",
+				"name": "t12",
+				"slug": "t12",
+				"taxonomy": "post_tag"
+			}
+		]
+	},
+	"/wp/v2/tags?_fields=id%2Cname%2Cslug%2Cdescription%2Cparent%2Ccount%2Ctaxonomy&hide_empty=false&include=5%2C6%2C9%2C10%2C11%2C12%2C13%2C14%2C15%2C16%2C17%2C18%2C19%2C20&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "14",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 5,
+				"count": 2,
+				"description": "",
+				"name": "Filhote",
+				"slug": "filhote",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 6,
+				"count": 1,
+				"description": "",
+				"name": "Idoso",
+				"slug": "idoso",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 9,
+				"count": 1,
+				"description": "",
+				"name": "t01",
+				"slug": "t01",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 10,
+				"count": 1,
+				"description": "",
+				"name": "t02",
+				"slug": "t02",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 11,
+				"count": 1,
+				"description": "",
+				"name": "t03",
+				"slug": "t03",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 12,
+				"count": 1,
+				"description": "",
+				"name": "t04",
+				"slug": "t04",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 13,
+				"count": 1,
+				"description": "",
+				"name": "t05",
+				"slug": "t05",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 14,
+				"count": 1,
+				"description": "",
+				"name": "t06",
+				"slug": "t06",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 15,
+				"count": 1,
+				"description": "",
+				"name": "t07",
+				"slug": "t07",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 16,
+				"count": 1,
+				"description": "",
+				"name": "t08",
+				"slug": "t08",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 17,
+				"count": 1,
+				"description": "",
+				"name": "t09",
+				"slug": "t09",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 18,
+				"count": 1,
+				"description": "",
+				"name": "t10",
+				"slug": "t10",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 19,
+				"count": 1,
+				"description": "",
+				"name": "t11",
+				"slug": "t11",
+				"taxonomy": "post_tag"
+			},
+			{
+				"id": 20,
+				"count": 1,
+				"description": "",
+				"name": "t12",
+				"slug": "t12",
+				"taxonomy": "post_tag"
+			}
+		]
+	},
+	"/wp/v2/tags?_fields=id&hide_empty=false&per_page=1": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "14",
+			"x-wp-totalpages": "14"
+		},
+		"body": [
+			{
+				"id": 5
+			}
+		]
+	},
+	"/wp/v2/taxonomies?context=edit": {
+		"status": 200,
+		"headers": {},
+		"body": {
+			"category": {
+				"name": "Categories",
+				"slug": "category",
+				"capabilities": {
+					"manage_terms": "manage_categories",
+					"edit_terms": "edit_categories",
+					"delete_terms": "delete_categories",
+					"assign_terms": "assign_categories"
+				},
+				"description": "",
+				"labels": {
+					"name": "Categories",
+					"singular_name": "Category",
+					"search_items": "Search Categories",
+					"popular_items": null,
+					"all_items": "All Categories",
+					"parent_item": "Parent Category",
+					"parent_item_colon": "Parent Category:",
+					"name_field_description": "The name is how it appears on your site.",
+					"slug_field_description": "The &#8220;slug&#8221; is the URL-friendly version of the name. It is usually all lowercase and contains only letters, numbers, and hyphens.",
+					"parent_field_description": "Assign a parent term to create a hierarchy. The term Jazz, for example, would be the parent of Bebop and Big Band.",
+					"desc_field_description": "The description is not prominent by default; however, some themes may show it.",
+					"edit_item": "Edit Category",
+					"view_item": "View Category",
+					"update_item": "Update Category",
+					"add_new_item": "Add Category",
+					"new_item_name": "New Category Name",
+					"separate_items_with_commas": null,
+					"add_or_remove_items": null,
+					"choose_from_most_used": null,
+					"not_found": "No categories found.",
+					"no_terms": "No categories",
+					"filter_by_item": "Filter by category",
+					"items_list_navigation": "Categories list navigation",
+					"items_list": "Categories list",
+					"most_used": "Most Used",
+					"back_to_items": "&larr; Go to Categories",
+					"item_link": "Category Link",
+					"item_link_description": "A link to a category.",
+					"menu_name": "Categories",
+					"name_admin_bar": "category",
+					"template_name": "Category Archives"
+				},
+				"types": ["post"],
+				"show_cloud": true,
+				"hierarchical": true,
+				"rest_base": "categories",
+				"rest_namespace": "wp/v2",
+				"visibility": {
+					"public": true,
+					"publicly_queryable": true,
+					"show_admin_column": true,
+					"show_in_nav_menus": true,
+					"show_in_quick_edit": true,
+					"show_ui": true
+				}
+			},
+			"post_tag": {
+				"name": "Tags",
+				"slug": "post_tag",
+				"capabilities": {
+					"manage_terms": "manage_post_tags",
+					"edit_terms": "edit_post_tags",
+					"delete_terms": "delete_post_tags",
+					"assign_terms": "assign_post_tags"
+				},
+				"description": "",
+				"labels": {
+					"name": "Tags",
+					"singular_name": "Tag",
+					"search_items": "Search Tags",
+					"popular_items": "Popular Tags",
+					"all_items": "All Tags",
+					"parent_item": null,
+					"parent_item_colon": null,
+					"name_field_description": "The name is how it appears on your site.",
+					"slug_field_description": "The &#8220;slug&#8221; is the URL-friendly version of the name. It is usually all lowercase and contains only letters, numbers, and hyphens.",
+					"parent_field_description": null,
+					"desc_field_description": "The description is not prominent by default; however, some themes may show it.",
+					"edit_item": "Edit Tag",
+					"view_item": "View Tag",
+					"update_item": "Update Tag",
+					"add_new_item": "Add Tag",
+					"new_item_name": "New Tag Name",
+					"separate_items_with_commas": "Separate tags with commas",
+					"add_or_remove_items": "Add or remove tags",
+					"choose_from_most_used": "Choose from the most used tags",
+					"not_found": "No tags found.",
+					"no_terms": "No tags",
+					"filter_by_item": null,
+					"items_list_navigation": "Tags list navigation",
+					"items_list": "Tags list",
+					"most_used": "Most Used",
+					"back_to_items": "&larr; Go to Tags",
+					"item_link": "Tag Link",
+					"item_link_description": "A link to a tag.",
+					"menu_name": "Tags",
+					"name_admin_bar": "post_tag",
+					"template_name": "Tag Archives"
+				},
+				"types": ["post"],
+				"show_cloud": true,
+				"hierarchical": false,
+				"rest_base": "tags",
+				"rest_namespace": "wp/v2",
+				"visibility": {
+					"public": true,
+					"publicly_queryable": true,
+					"show_admin_column": true,
+					"show_in_nav_menus": true,
+					"show_in_quick_edit": true,
+					"show_ui": true
+				}
+			},
+			"nav_menu": {
+				"name": "Navigation Menus",
+				"slug": "nav_menu",
+				"capabilities": {
+					"manage_terms": "edit_theme_options",
+					"edit_terms": "edit_theme_options",
+					"delete_terms": "edit_theme_options",
+					"assign_terms": "edit_theme_options"
+				},
+				"description": "",
+				"labels": {
+					"name": "Navigation Menus",
+					"singular_name": "Navigation Menu",
+					"search_items": "Search Tags",
+					"popular_items": "Popular Tags",
+					"all_items": "Navigation Menus",
+					"parent_item": null,
+					"parent_item_colon": null,
+					"name_field_description": "The name is how it appears on your site.",
+					"slug_field_description": "The &#8220;slug&#8221; is the URL-friendly version of the name. It is usually all lowercase and contains only letters, numbers, and hyphens.",
+					"parent_field_description": null,
+					"desc_field_description": "The description is not prominent by default; however, some themes may show it.",
+					"edit_item": "Edit Tag",
+					"view_item": "View Tag",
+					"update_item": "Update Tag",
+					"add_new_item": "Add Tag",
+					"new_item_name": "New Tag Name",
+					"separate_items_with_commas": "Separate tags with commas",
+					"add_or_remove_items": "Add or remove tags",
+					"choose_from_most_used": "Choose from the most used tags",
+					"not_found": "No tags found.",
+					"no_terms": "No tags",
+					"filter_by_item": null,
+					"items_list_navigation": "Tags list navigation",
+					"items_list": "Tags list",
+					"most_used": "Most Used",
+					"back_to_items": "&larr; Go to Tags",
+					"item_link": "Tag Link",
+					"item_link_description": "A link to a tag.",
+					"menu_name": "Navigation Menus",
+					"name_admin_bar": "Navigation Menu",
+					"archives": "Navigation Menus",
+					"template_name": "Navigation Menu Archives"
+				},
+				"types": ["nav_menu_item"],
+				"show_cloud": false,
+				"hierarchical": false,
+				"rest_base": "menus",
+				"rest_namespace": "wp/v2",
+				"visibility": {
+					"public": false,
+					"publicly_queryable": false,
+					"show_admin_column": false,
+					"show_in_nav_menus": false,
+					"show_in_quick_edit": false,
+					"show_ui": false
+				}
+			},
+			"wp_pattern_category": {
+				"name": "Pattern Categories",
+				"slug": "wp_pattern_category",
+				"capabilities": {
+					"manage_terms": "manage_categories",
+					"edit_terms": "manage_categories",
+					"delete_terms": "manage_categories",
+					"assign_terms": "edit_posts"
+				},
+				"description": "",
+				"labels": {
+					"name": "Pattern Categories",
+					"singular_name": "Pattern Category",
+					"search_items": "Search Pattern Categories",
+					"popular_items": "Popular Pattern Categories",
+					"all_items": "Pattern Categories",
+					"parent_item": null,
+					"parent_item_colon": null,
+					"name_field_description": "The name is how it appears on your site.",
+					"slug_field_description": "The &#8220;slug&#8221; is the URL-friendly version of the name. It is usually all lowercase and contains only letters, numbers, and hyphens.",
+					"parent_field_description": null,
+					"desc_field_description": "The description is not prominent by default; however, some themes may show it.",
+					"edit_item": "Edit Pattern Category",
+					"view_item": "View Pattern Category",
+					"update_item": "Update Pattern Category",
+					"add_new_item": "Add Category",
+					"new_item_name": "New Pattern Category Name",
+					"separate_items_with_commas": "Separate pattern categories with commas",
+					"add_or_remove_items": "Add or remove pattern categories",
+					"choose_from_most_used": "Choose from the most used pattern categories",
+					"not_found": "No pattern categories found.",
+					"no_terms": "No pattern categories",
+					"filter_by_item": null,
+					"items_list_navigation": "Pattern Categories list navigation",
+					"items_list": "Pattern Categories list",
+					"most_used": "Most Used",
+					"back_to_items": "&larr; Go to Pattern Categories",
+					"item_link": "Pattern Category Link",
+					"item_link_description": "A link to a pattern category.",
+					"menu_name": "Pattern Categories",
+					"name_admin_bar": "Pattern Category",
+					"archives": "Pattern Categories",
+					"template_name": "Pattern Category Archives"
+				},
+				"types": ["wp_block"],
+				"show_cloud": false,
+				"hierarchical": false,
+				"rest_base": "wp_pattern_category",
+				"rest_namespace": "wp/v2",
+				"visibility": {
+					"public": false,
+					"publicly_queryable": false,
+					"show_admin_column": true,
+					"show_in_nav_menus": false,
+					"show_in_quick_edit": true,
+					"show_ui": true
+				}
+			},
+			"raca": {
+				"name": "Raças",
+				"slug": "raca",
+				"capabilities": {
+					"manage_terms": "manage_categories",
+					"edit_terms": "manage_categories",
+					"delete_terms": "manage_categories",
+					"assign_terms": "edit_posts"
+				},
+				"description": "",
+				"labels": {
+					"name": "Raças",
+					"singular_name": "Raça",
+					"search_items": "Search Tags",
+					"popular_items": "Popular Tags",
+					"all_items": "Raças",
+					"parent_item": null,
+					"parent_item_colon": null,
+					"name_field_description": "The name is how it appears on your site.",
+					"slug_field_description": "The &#8220;slug&#8221; is the URL-friendly version of the name. It is usually all lowercase and contains only letters, numbers, and hyphens.",
+					"parent_field_description": null,
+					"desc_field_description": "The description is not prominent by default; however, some themes may show it.",
+					"edit_item": "Edit Tag",
+					"view_item": "View Tag",
+					"update_item": "Update Tag",
+					"add_new_item": "Add Tag",
+					"new_item_name": "New Tag Name",
+					"separate_items_with_commas": "Separate tags with commas",
+					"add_or_remove_items": "Add or remove tags",
+					"choose_from_most_used": "Choose from the most used tags",
+					"not_found": "No tags found.",
+					"no_terms": "No tags",
+					"filter_by_item": null,
+					"items_list_navigation": "Tags list navigation",
+					"items_list": "Tags list",
+					"most_used": "Most Used",
+					"back_to_items": "&larr; Go to Tags",
+					"item_link": "Tag Link",
+					"item_link_description": "A link to a tag.",
+					"menu_name": "Raças",
+					"name_admin_bar": "Raça",
+					"archives": "Raças",
+					"template_name": "Raça Archives"
+				},
+				"types": ["post"],
+				"show_cloud": true,
+				"hierarchical": false,
+				"rest_base": "racas",
+				"rest_namespace": "wp/v2",
+				"visibility": {
+					"public": true,
+					"publicly_queryable": true,
+					"show_admin_column": false,
+					"show_in_nav_menus": true,
+					"show_in_quick_edit": true,
+					"show_ui": true
+				}
+			}
+		}
+	},
+	"/wp/v2/types?context=edit": {
+		"status": 200,
+		"headers": {},
+		"body": {
+			"post": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_posts",
+					"edit_others_posts": "edit_others_posts",
+					"delete_posts": "delete_posts",
+					"publish_posts": "publish_posts",
+					"read_private_posts": "read_private_posts",
+					"read": "read",
+					"delete_private_posts": "delete_private_posts",
+					"delete_published_posts": "delete_published_posts",
+					"delete_others_posts": "delete_others_posts",
+					"edit_private_posts": "edit_private_posts",
+					"edit_published_posts": "edit_published_posts",
+					"create_posts": "edit_posts"
+				},
+				"description": "",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": true,
+					"show_ui": true
+				},
+				"viewable": true,
+				"labels": {
+					"name": "Posts",
+					"singular_name": "Post",
+					"add_new": "Add",
+					"add_new_item": "Add Post",
+					"edit_item": "Edit Post",
+					"new_item": "New Post",
+					"view_item": "View Post",
+					"view_items": "View Posts",
+					"search_items": "Search Posts",
+					"not_found": "No posts found.",
+					"not_found_in_trash": "No posts found in Trash.",
+					"parent_item_colon": null,
+					"all_items": "All Posts",
+					"archives": "Post Archives",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into post",
+					"uploaded_to_this_item": "Uploaded to this post",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter posts list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Posts list navigation",
+					"items_list": "Posts list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Post updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Posts",
+					"name_admin_bar": "Post"
+				},
+				"name": "Posts",
+				"slug": "post",
+				"icon": "dashicons-admin-post",
+				"supports": {
+					"title": true,
+					"editor": [
+						{
+							"notes": true
+						}
+					],
+					"author": true,
+					"thumbnail": true,
+					"excerpt": true,
+					"trackbacks": true,
+					"custom-fields": true,
+					"comments": true,
+					"revisions": true,
+					"post-formats": true,
+					"autosave": true
+				},
+				"taxonomies": ["category", "post_tag", "raca"],
+				"rest_base": "posts",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"page": {
+				"capabilities": {
+					"edit_post": "edit_page",
+					"read_post": "read_page",
+					"delete_post": "delete_page",
+					"edit_posts": "edit_pages",
+					"edit_others_posts": "edit_others_pages",
+					"delete_posts": "delete_pages",
+					"publish_posts": "publish_pages",
+					"read_private_posts": "read_private_pages",
+					"read": "read",
+					"delete_private_posts": "delete_private_pages",
+					"delete_published_posts": "delete_published_pages",
+					"delete_others_posts": "delete_others_pages",
+					"edit_private_posts": "edit_private_pages",
+					"edit_published_posts": "edit_published_pages",
+					"create_posts": "edit_pages"
+				},
+				"description": "",
+				"hierarchical": true,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": true,
+					"show_ui": true
+				},
+				"viewable": true,
+				"labels": {
+					"name": "Pages",
+					"singular_name": "Page",
+					"add_new": "Add",
+					"add_new_item": "Add Page",
+					"edit_item": "Edit Page",
+					"new_item": "New Page",
+					"view_item": "View Page",
+					"view_items": "View Pages",
+					"search_items": "Search Pages",
+					"not_found": "No pages found.",
+					"not_found_in_trash": "No pages found in Trash.",
+					"parent_item_colon": "Parent Page:",
+					"all_items": "All Pages",
+					"archives": "Page Archives",
+					"attributes": "Page Attributes",
+					"insert_into_item": "Insert into page",
+					"uploaded_to_this_item": "Uploaded to this page",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter pages list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Pages list navigation",
+					"items_list": "Pages list",
+					"item_published": "Page published.",
+					"item_published_privately": "Page published privately.",
+					"item_reverted_to_draft": "Page reverted to draft.",
+					"item_trashed": "Page trashed.",
+					"item_scheduled": "Page scheduled.",
+					"item_updated": "Page updated.",
+					"item_link": "Page Link",
+					"item_link_description": "A link to a page.",
+					"menu_name": "Pages",
+					"name_admin_bar": "Page"
+				},
+				"name": "Pages",
+				"slug": "page",
+				"icon": "dashicons-admin-page",
+				"supports": {
+					"title": true,
+					"editor": [
+						{
+							"notes": true
+						}
+					],
+					"author": true,
+					"thumbnail": true,
+					"page-attributes": true,
+					"custom-fields": true,
+					"comments": true,
+					"revisions": true,
+					"autosave": true
+				},
+				"taxonomies": [],
+				"rest_base": "pages",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"attachment": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_posts",
+					"edit_others_posts": "edit_others_posts",
+					"delete_posts": "delete_posts",
+					"publish_posts": "publish_posts",
+					"read_private_posts": "read_private_posts",
+					"read": "read",
+					"delete_private_posts": "delete_private_posts",
+					"delete_published_posts": "delete_published_posts",
+					"delete_others_posts": "delete_others_posts",
+					"edit_private_posts": "edit_private_posts",
+					"edit_published_posts": "edit_published_posts",
+					"create_posts": "upload_files"
+				},
+				"description": "",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": false,
+					"show_ui": true
+				},
+				"viewable": true,
+				"labels": {
+					"name": "Media",
+					"singular_name": "Media",
+					"add_new": "Add Media File",
+					"add_new_item": "Add Media File",
+					"edit_item": "Edit Media",
+					"new_item": "New Post",
+					"view_item": "View Media File",
+					"view_items": "View Posts",
+					"search_items": "Search Posts",
+					"not_found": "No posts found.",
+					"not_found_in_trash": "No posts found in Trash.",
+					"parent_item_colon": null,
+					"all_items": "Media",
+					"archives": "Media",
+					"attributes": "Attachment Attributes",
+					"insert_into_item": "Insert into post",
+					"uploaded_to_this_item": "Uploaded to this post",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter posts list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Posts list navigation",
+					"items_list": "Posts list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Post updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Media",
+					"name_admin_bar": "Media",
+					"template_name": "Single item: Media"
+				},
+				"name": "Media",
+				"slug": "attachment",
+				"icon": "dashicons-admin-media",
+				"supports": {
+					"title": true,
+					"author": true,
+					"comments": true
+				},
+				"taxonomies": [],
+				"rest_base": "media",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"nav_menu_item": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_theme_options",
+					"edit_others_posts": "edit_theme_options",
+					"delete_posts": "edit_theme_options",
+					"publish_posts": "edit_theme_options",
+					"read_private_posts": "edit_theme_options",
+					"read": "read",
+					"delete_private_posts": "edit_theme_options",
+					"delete_published_posts": "edit_theme_options",
+					"delete_others_posts": "edit_theme_options",
+					"edit_private_posts": "edit_theme_options",
+					"edit_published_posts": "edit_theme_options",
+					"create_posts": "edit_theme_options"
+				},
+				"description": "",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": false,
+					"show_ui": false
+				},
+				"viewable": false,
+				"labels": {
+					"name": "Navigation Menu Items",
+					"singular_name": "Navigation Menu Item",
+					"add_new": "Add",
+					"add_new_item": "Add Post",
+					"edit_item": "Edit Post",
+					"new_item": "New Post",
+					"view_item": "View Post",
+					"view_items": "View Posts",
+					"search_items": "Search Posts",
+					"not_found": "No posts found.",
+					"not_found_in_trash": "No posts found in Trash.",
+					"parent_item_colon": null,
+					"all_items": "Navigation Menu Items",
+					"archives": "Navigation Menu Items",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into post",
+					"uploaded_to_this_item": "Uploaded to this post",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter posts list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Posts list navigation",
+					"items_list": "Posts list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Post updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Navigation Menu Items",
+					"name_admin_bar": "Navigation Menu Item",
+					"template_name": "Single item: Navigation Menu Item"
+				},
+				"name": "Navigation Menu Items",
+				"slug": "nav_menu_item",
+				"icon": null,
+				"supports": {
+					"title": true,
+					"editor": true,
+					"autosave": true
+				},
+				"taxonomies": ["nav_menu"],
+				"rest_base": "menu-items",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"wp_block": {
+				"capabilities": {
+					"edit_post": "edit_block",
+					"read_post": "read_block",
+					"delete_post": "delete_block",
+					"edit_posts": "edit_posts",
+					"edit_others_posts": "edit_others_posts",
+					"delete_posts": "delete_posts",
+					"publish_posts": "publish_blocks",
+					"read_private_posts": "read_private_blocks",
+					"read": "edit_posts",
+					"delete_private_posts": "delete_private_blocks",
+					"delete_published_posts": "delete_published_posts",
+					"delete_others_posts": "delete_others_posts",
+					"edit_private_posts": "edit_private_blocks",
+					"edit_published_posts": "edit_published_posts",
+					"create_posts": "publish_posts"
+				},
+				"description": "",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": false,
+					"show_ui": true
+				},
+				"viewable": false,
+				"labels": {
+					"name": "Patterns",
+					"singular_name": "Pattern",
+					"add_new": "Add Pattern",
+					"add_new_item": "Add Pattern",
+					"edit_item": "Edit Block Pattern",
+					"new_item": "New Pattern",
+					"view_item": "View Pattern",
+					"view_items": "View Patterns",
+					"search_items": "Search Patterns",
+					"not_found": "No patterns found.",
+					"not_found_in_trash": "No patterns found in Trash.",
+					"parent_item_colon": null,
+					"all_items": "All Patterns",
+					"archives": "All Patterns",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into post",
+					"uploaded_to_this_item": "Uploaded to this post",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter patterns list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Patterns list navigation",
+					"items_list": "Patterns list",
+					"item_published": "Pattern published.",
+					"item_published_privately": "Pattern published privately.",
+					"item_reverted_to_draft": "Pattern reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Pattern scheduled.",
+					"item_updated": "Pattern updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Patterns",
+					"name_admin_bar": "Pattern",
+					"template_name": "Single item: Pattern"
+				},
+				"name": "Patterns",
+				"slug": "wp_block",
+				"icon": null,
+				"supports": {
+					"title": true,
+					"excerpt": true,
+					"editor": true,
+					"revisions": true,
+					"custom-fields": true,
+					"autosave": true
+				},
+				"taxonomies": ["wp_pattern_category"],
+				"rest_base": "blocks",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"wp_template": {
+				"capabilities": {
+					"edit_post": "edit_template",
+					"read_post": "read_template",
+					"delete_post": "delete_template",
+					"edit_posts": "edit_theme_options",
+					"edit_others_posts": "edit_theme_options",
+					"delete_posts": "edit_theme_options",
+					"publish_posts": "edit_theme_options",
+					"read_private_posts": "edit_theme_options",
+					"read": "edit_theme_options",
+					"delete_private_posts": "edit_theme_options",
+					"delete_published_posts": "edit_theme_options",
+					"delete_others_posts": "edit_theme_options",
+					"edit_private_posts": "edit_theme_options",
+					"edit_published_posts": "edit_theme_options",
+					"create_posts": "edit_theme_options"
+				},
+				"description": "Templates to include in your theme.",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": false,
+					"show_ui": false
+				},
+				"viewable": false,
+				"labels": {
+					"name": "Templates",
+					"singular_name": "Template",
+					"add_new": "Add Template",
+					"add_new_item": "Add Template",
+					"edit_item": "Edit Template",
+					"new_item": "New Template",
+					"view_item": "View Template",
+					"view_items": "View Posts",
+					"search_items": "Search Templates",
+					"not_found": "No templates found.",
+					"not_found_in_trash": "No templates found in Trash.",
+					"parent_item_colon": "Parent Template:",
+					"all_items": "Templates",
+					"archives": "Template archives",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into template",
+					"uploaded_to_this_item": "Uploaded to this template",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter templates list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Templates list navigation",
+					"items_list": "Templates list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Template updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Templates",
+					"name_admin_bar": "Template",
+					"template_name": "Single item: Template"
+				},
+				"name": "Templates",
+				"slug": "wp_template",
+				"icon": null,
+				"supports": {
+					"title": true,
+					"slug": true,
+					"excerpt": true,
+					"editor": true,
+					"revisions": true,
+					"author": true,
+					"autosave": true
+				},
+				"taxonomies": [],
+				"rest_base": "templates",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"wp_template_part": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_theme_options",
+					"edit_others_posts": "edit_theme_options",
+					"delete_posts": "edit_theme_options",
+					"publish_posts": "edit_theme_options",
+					"read_private_posts": "edit_theme_options",
+					"read": "edit_theme_options",
+					"delete_private_posts": "edit_theme_options",
+					"delete_published_posts": "edit_theme_options",
+					"delete_others_posts": "edit_theme_options",
+					"edit_private_posts": "edit_theme_options",
+					"edit_published_posts": "edit_theme_options",
+					"create_posts": "edit_theme_options"
+				},
+				"description": "Template parts to include in your templates.",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": false,
+					"show_ui": false
+				},
+				"viewable": false,
+				"labels": {
+					"name": "Template Parts",
+					"singular_name": "Template Part",
+					"add_new": "Add Template Part",
+					"add_new_item": "Add Template Part",
+					"edit_item": "Edit Template Part",
+					"new_item": "New Template Part",
+					"view_item": "View Template Part",
+					"view_items": "View Posts",
+					"search_items": "Search Template Parts",
+					"not_found": "No template parts found.",
+					"not_found_in_trash": "No template parts found in Trash.",
+					"parent_item_colon": "Parent Template Part:",
+					"all_items": "Template Parts",
+					"archives": "Template part archives",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into template part",
+					"uploaded_to_this_item": "Uploaded to this template part",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter template parts list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Template parts list navigation",
+					"items_list": "Template parts list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Template part updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Template Parts",
+					"name_admin_bar": "Template Part",
+					"template_name": "Single item: Template Part"
+				},
+				"name": "Template Parts",
+				"slug": "wp_template_part",
+				"icon": null,
+				"supports": {
+					"title": true,
+					"slug": true,
+					"excerpt": true,
+					"editor": true,
+					"revisions": true,
+					"author": true,
+					"autosave": true
+				},
+				"taxonomies": [],
+				"rest_base": "template-parts",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"wp_global_styles": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_theme_options",
+					"edit_others_posts": "edit_theme_options",
+					"delete_posts": "delete_posts",
+					"publish_posts": "publish_posts",
+					"read_private_posts": "read_private_posts",
+					"read": "edit_posts",
+					"delete_private_posts": "delete_private_posts",
+					"delete_published_posts": "edit_theme_options",
+					"delete_others_posts": "edit_theme_options",
+					"edit_private_posts": "edit_private_posts",
+					"edit_published_posts": "edit_theme_options",
+					"create_posts": "edit_theme_options"
+				},
+				"description": "Global styles to include in themes.",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": false,
+					"show_ui": false
+				},
+				"viewable": false,
+				"labels": {
+					"name": "Global Styles",
+					"singular_name": "Global Styles",
+					"add_new": "Add",
+					"add_new_item": "Add Post",
+					"edit_item": "Edit Post",
+					"new_item": "New Post",
+					"view_item": "View Post",
+					"view_items": "View Posts",
+					"search_items": "Search Posts",
+					"not_found": "No posts found.",
+					"not_found_in_trash": "No posts found in Trash.",
+					"parent_item_colon": null,
+					"all_items": "Global Styles",
+					"archives": "Global Styles",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into post",
+					"uploaded_to_this_item": "Uploaded to this post",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter posts list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Posts list navigation",
+					"items_list": "Posts list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Post updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Global Styles",
+					"name_admin_bar": "Global Styles",
+					"template_name": "Single item: Global Styles"
+				},
+				"name": "Global Styles",
+				"slug": "wp_global_styles",
+				"icon": null,
+				"supports": {
+					"title": true,
+					"editor": true,
+					"revisions": true
+				},
+				"taxonomies": [],
+				"rest_base": "global-styles",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"wp_navigation": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_theme_options",
+					"edit_others_posts": "edit_theme_options",
+					"delete_posts": "edit_theme_options",
+					"publish_posts": "edit_theme_options",
+					"read_private_posts": "edit_theme_options",
+					"read": "read",
+					"delete_private_posts": "edit_theme_options",
+					"delete_published_posts": "edit_theme_options",
+					"delete_others_posts": "edit_theme_options",
+					"edit_private_posts": "edit_theme_options",
+					"edit_published_posts": "edit_theme_options",
+					"create_posts": "edit_theme_options"
+				},
+				"description": "Navigation menus that can be inserted into your site.",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": false,
+					"show_ui": true
+				},
+				"viewable": false,
+				"labels": {
+					"name": "Navigation Menus",
+					"singular_name": "Navigation Menu",
+					"add_new": "Add Navigation Menu",
+					"add_new_item": "Add Navigation Menu",
+					"edit_item": "Edit Navigation Menu",
+					"new_item": "New Navigation Menu",
+					"view_item": "View Navigation Menu",
+					"view_items": "View Posts",
+					"search_items": "Search Navigation Menus",
+					"not_found": "No Navigation Menu found.",
+					"not_found_in_trash": "No Navigation Menu found in Trash.",
+					"parent_item_colon": "Parent Navigation Menu:",
+					"all_items": "Navigation Menus",
+					"archives": "Navigation Menu archives",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into Navigation Menu",
+					"uploaded_to_this_item": "Uploaded to this Navigation Menu",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter Navigation Menu list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Navigation Menus list navigation",
+					"items_list": "Navigation Menus list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Navigation Menu updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Navigation Menus",
+					"name_admin_bar": "Navigation Menu",
+					"template_name": "Single item: Navigation Menu"
+				},
+				"name": "Navigation Menus",
+				"slug": "wp_navigation",
+				"icon": null,
+				"supports": {
+					"title": true,
+					"editor": true,
+					"revisions": true,
+					"autosave": true
+				},
+				"taxonomies": [],
+				"rest_base": "navigation",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"wp_font_family": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_theme_options",
+					"edit_others_posts": "edit_theme_options",
+					"delete_posts": "edit_theme_options",
+					"publish_posts": "edit_theme_options",
+					"read_private_posts": "edit_theme_options",
+					"read": "edit_theme_options",
+					"delete_private_posts": "delete_private_posts",
+					"delete_published_posts": "edit_theme_options",
+					"delete_others_posts": "edit_theme_options",
+					"edit_private_posts": "edit_private_posts",
+					"edit_published_posts": "edit_theme_options",
+					"create_posts": "edit_theme_options"
+				},
+				"description": "",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": false,
+					"show_ui": false
+				},
+				"viewable": false,
+				"labels": {
+					"name": "Font Families",
+					"singular_name": "Font Family",
+					"add_new": "Add",
+					"add_new_item": "Add Post",
+					"edit_item": "Edit Post",
+					"new_item": "New Post",
+					"view_item": "View Post",
+					"view_items": "View Posts",
+					"search_items": "Search Posts",
+					"not_found": "No posts found.",
+					"not_found_in_trash": "No posts found in Trash.",
+					"parent_item_colon": null,
+					"all_items": "Font Families",
+					"archives": "Font Families",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into post",
+					"uploaded_to_this_item": "Uploaded to this post",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter posts list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Posts list navigation",
+					"items_list": "Posts list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Post updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Font Families",
+					"name_admin_bar": "Font Family",
+					"template_name": "Single item: Font Family"
+				},
+				"name": "Font Families",
+				"slug": "wp_font_family",
+				"icon": null,
+				"supports": {
+					"title": true
+				},
+				"taxonomies": [],
+				"rest_base": "font-families",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"wp_font_face": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_theme_options",
+					"edit_others_posts": "edit_theme_options",
+					"delete_posts": "edit_theme_options",
+					"publish_posts": "edit_theme_options",
+					"read_private_posts": "edit_theme_options",
+					"read": "edit_theme_options",
+					"delete_private_posts": "delete_private_posts",
+					"delete_published_posts": "edit_theme_options",
+					"delete_others_posts": "edit_theme_options",
+					"edit_private_posts": "edit_private_posts",
+					"edit_published_posts": "edit_theme_options",
+					"create_posts": "edit_theme_options"
+				},
+				"description": "",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": false,
+					"show_ui": false
+				},
+				"viewable": false,
+				"labels": {
+					"name": "Font Faces",
+					"singular_name": "Font Face",
+					"add_new": "Add",
+					"add_new_item": "Add Post",
+					"edit_item": "Edit Post",
+					"new_item": "New Post",
+					"view_item": "View Post",
+					"view_items": "View Posts",
+					"search_items": "Search Posts",
+					"not_found": "No posts found.",
+					"not_found_in_trash": "No posts found in Trash.",
+					"parent_item_colon": null,
+					"all_items": "Font Faces",
+					"archives": "Font Faces",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into post",
+					"uploaded_to_this_item": "Uploaded to this post",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter posts list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Posts list navigation",
+					"items_list": "Posts list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Post updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Font Faces",
+					"name_admin_bar": "Font Face",
+					"template_name": "Single item: Font Face"
+				},
+				"name": "Font Faces",
+				"slug": "wp_font_face",
+				"icon": null,
+				"supports": {
+					"title": true
+				},
+				"taxonomies": [],
+				"rest_base": "font-families/(?P<font_family_id>[\\d]+)/font-faces",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			},
+			"evento": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_posts",
+					"edit_others_posts": "edit_others_posts",
+					"delete_posts": "delete_posts",
+					"publish_posts": "publish_posts",
+					"read_private_posts": "read_private_posts",
+					"read": "read",
+					"delete_private_posts": "delete_private_posts",
+					"delete_published_posts": "delete_published_posts",
+					"delete_others_posts": "delete_others_posts",
+					"edit_private_posts": "edit_private_posts",
+					"edit_published_posts": "edit_published_posts",
+					"create_posts": "edit_posts"
+				},
+				"description": "",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": true,
+					"show_ui": true
+				},
+				"viewable": true,
+				"labels": {
+					"name": "Eventos",
+					"singular_name": "Evento",
+					"add_new": "Add",
+					"add_new_item": "Add Post",
+					"edit_item": "Edit Post",
+					"new_item": "New Post",
+					"view_item": "View Post",
+					"view_items": "View Posts",
+					"search_items": "Search Posts",
+					"not_found": "No posts found.",
+					"not_found_in_trash": "No posts found in Trash.",
+					"parent_item_colon": null,
+					"all_items": "Eventos",
+					"archives": "Eventos",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into post",
+					"uploaded_to_this_item": "Uploaded to this post",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter posts list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Posts list navigation",
+					"items_list": "Posts list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Post updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Eventos",
+					"name_admin_bar": "Evento",
+					"template_name": "Single item: Evento"
+				},
+				"name": "Eventos",
+				"slug": "evento",
+				"icon": null,
+				"supports": {
+					"title": true,
+					"editor": true,
+					"author": true,
+					"autosave": true
+				},
+				"taxonomies": [],
+				"rest_base": "eventos",
+				"rest_namespace": "agenda/v1",
+				"template_lock": false
+			},
+			"faq": {
+				"capabilities": {
+					"edit_post": "edit_post",
+					"read_post": "read_post",
+					"delete_post": "delete_post",
+					"edit_posts": "edit_posts",
+					"edit_others_posts": "edit_others_posts",
+					"delete_posts": "delete_posts",
+					"publish_posts": "publish_posts",
+					"read_private_posts": "read_private_posts",
+					"read": "read",
+					"delete_private_posts": "delete_private_posts",
+					"delete_published_posts": "delete_published_posts",
+					"delete_others_posts": "delete_others_posts",
+					"edit_private_posts": "edit_private_posts",
+					"edit_published_posts": "edit_published_posts",
+					"create_posts": "edit_posts"
+				},
+				"description": "",
+				"hierarchical": false,
+				"has_archive": false,
+				"visibility": {
+					"show_in_nav_menus": true,
+					"show_ui": true
+				},
+				"viewable": true,
+				"labels": {
+					"name": "Perguntas",
+					"singular_name": "Perguntas",
+					"add_new": "Add",
+					"add_new_item": "Add Post",
+					"edit_item": "Edit Post",
+					"new_item": "New Post",
+					"view_item": "View Post",
+					"view_items": "View Posts",
+					"search_items": "Search Posts",
+					"not_found": "No posts found.",
+					"not_found_in_trash": "No posts found in Trash.",
+					"parent_item_colon": null,
+					"all_items": "Perguntas",
+					"archives": "Perguntas",
+					"attributes": "Post Attributes",
+					"insert_into_item": "Insert into post",
+					"uploaded_to_this_item": "Uploaded to this post",
+					"featured_image": "Featured image",
+					"set_featured_image": "Set featured image",
+					"remove_featured_image": "Remove featured image",
+					"use_featured_image": "Use as featured image",
+					"filter_items_list": "Filter posts list",
+					"filter_by_date": "Filter by date",
+					"items_list_navigation": "Posts list navigation",
+					"items_list": "Posts list",
+					"item_published": "Post published.",
+					"item_published_privately": "Post published privately.",
+					"item_reverted_to_draft": "Post reverted to draft.",
+					"item_trashed": "Post trashed.",
+					"item_scheduled": "Post scheduled.",
+					"item_updated": "Post updated.",
+					"item_link": "Post Link",
+					"item_link_description": "A link to a post.",
+					"menu_name": "Perguntas",
+					"name_admin_bar": "Perguntas",
+					"template_name": "Single item: Perguntas"
+				},
+				"name": "Perguntas",
+				"slug": "faq",
+				"icon": null,
+				"supports": {
+					"title": true,
+					"editor": true,
+					"autosave": true
+				},
+				"taxonomies": [],
+				"rest_base": "faqs",
+				"rest_namespace": "wp/v2",
+				"template_lock": false
+			}
+		}
+	},
+	"/wp/v2/users?_fields=id%2Cusername%2Cemail%2Cname%2Cslug&context=edit&include=1%2C2%2C3&orderby=include&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "3",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 1,
+				"username": "admin",
+				"name": "admin",
+				"email": "admin@example.com",
+				"slug": "admin"
+			},
+			{
+				"id": 2,
+				"username": "autora",
+				"name": "Ana Autora",
+				"email": "autora@example.com",
+				"slug": "autora"
+			},
+			{
+				"id": 3,
+				"username": "gerente",
+				"name": "Gerente Loja",
+				"email": "gerente@example.com",
+				"slug": "gerente"
+			}
+		]
+	},
+	"/wp/v2/users?_fields=id%2Cusername%2Cemail%2Cname%2Cslug&context=edit&include=1&orderby=include&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 1,
+				"username": "admin",
+				"name": "admin",
+				"email": "admin@example.com",
+				"slug": "admin"
+			}
+		]
+	},
+	"/wp/v2/users?_fields=id%2Cusername%2Cemail%2Cname%2Cslug&context=edit&include=2&orderby=include&page=1&per_page=100": {
+		"status": 200,
+		"headers": {
+			"x-wp-total": "1",
+			"x-wp-totalpages": "1"
+		},
+		"body": [
+			{
+				"id": 2,
+				"username": "autora",
+				"name": "Ana Autora",
+				"email": "autora@example.com",
+				"slug": "autora"
+			}
+		]
+	}
+}

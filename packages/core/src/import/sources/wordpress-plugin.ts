@@ -5,7 +5,10 @@
  * Provides full access to all content including drafts, custom post types, and ACF fields.
  */
 
-import { gutenbergToPortableText } from "@emdash-cms/gutenberg-to-portable-text";
+import {
+	gutenbergToPortableText,
+	type WordPressAttachment,
+} from "@emdash-cms/gutenberg-to-portable-text";
 
 import { encodeBase64 } from "../../utils/base64.js";
 import type { PluginComment } from "../comments.js";
@@ -36,6 +39,7 @@ import {
 	relativizeContentLinks,
 	sanitizeFieldSlug,
 } from "../utils.js";
+import { discard, fetchCoreApi } from "./wordpress-core-api.js";
 import { parseWxrDate } from "./wxr.js";
 
 // =============================================================================
@@ -87,7 +91,7 @@ interface PluginProbeResponse {
 }
 
 /** Analyze response from /emdash/v1/analyze */
-interface PluginAnalyzeResponse {
+export interface PluginAnalyzeResponse {
 	site: {
 		title: string;
 		url: string;
@@ -145,7 +149,7 @@ interface PluginAnalyzeResponse {
 }
 
 /** Content response from /emdash/v1/content */
-interface PluginContentResponse {
+export interface PluginContentResponse {
 	items: PluginPost[];
 	total: number;
 	pages: number;
@@ -154,7 +158,7 @@ interface PluginContentResponse {
 }
 
 /** Single post from plugin API */
-interface PluginPost {
+export interface PluginPost {
 	id: number;
 	post_type: string;
 	status: string;
@@ -194,10 +198,12 @@ interface PluginPost {
 	locale?: string;
 	/** Translation group ID from WPML trid or Polylang (when detected) */
 	translation_group?: string;
+	/** Attachments the post's media shortcodes can show, keyed by attachment ID */
+	attachments?: Record<string, WordPressAttachment>;
 }
 
 /** Media response from /emdash/v1/media */
-interface PluginMediaResponse {
+export interface PluginMediaResponse {
 	items: PluginMediaItem[];
 	total: number;
 	pages: number;
@@ -205,7 +211,7 @@ interface PluginMediaResponse {
 	per_page: number;
 }
 
-interface PluginMediaItem {
+export interface PluginMediaItem {
 	id: number;
 	url: string;
 	filename: string;
@@ -299,9 +305,66 @@ async function fetchPluginApi(
 					signal: AbortSignal.timeout(timeoutMs),
 				});
 	if (response.headers.get("cf-mitigated") === "challenge") {
+		if (pretty && pretty !== response) discard(pretty);
+		discard(response);
 		throw new SiteChallengeError();
 	}
-	return response;
+	const unused = pretty && pretty !== response ? pretty : null;
+	const restRoute = !(unused && (await isMissingRestRoute(unused)));
+	let useCore = false;
+	try {
+		useCore =
+			path !== "probe" &&
+			(await isMissingRestRoute(response)) &&
+			!(await hasExporter(siteUrl, headers, timeoutMs, restRoute));
+	} catch (error) {
+		discard(response);
+		throw error;
+	} finally {
+		if (unused) discard(unused);
+	}
+	if (!useCore) return response;
+	discard(response);
+	return fetchCoreApi(siteUrl, path, params, headers, timeoutMs, restRoute);
+}
+
+/**
+ * Whether the EmDash Exporter plugin is installed. An older version of it
+ * lacks some endpoints, which then mean "not supported" and must not fall
+ * back to the core REST API.
+ */
+async function hasExporter(
+	siteUrl: string,
+	headers: Headers,
+	timeoutMs: number,
+	restRoute: boolean,
+): Promise<boolean> {
+	const probe = await ssrfSafeFetch(pluginApiUrl(siteUrl, "probe", {}, restRoute), {
+		headers,
+		signal: AbortSignal.timeout(timeoutMs),
+	});
+	if (probe.headers.get("cf-mitigated") === "challenge") {
+		discard(probe);
+		throw new SiteChallengeError();
+	}
+	const missing = await isMissingRestRoute(probe);
+	discard(probe);
+	return !missing;
+}
+
+/**
+ * Whether WordPress answered that no REST route matches, which is how a site
+ * without the EmDash Exporter plugin answers its endpoints.
+ */
+async function isMissingRestRoute(response: Response): Promise<boolean> {
+	if (response.status !== 404) return false;
+	const body: unknown = await response
+		.clone()
+		.json()
+		.catch(() => undefined);
+	return (
+		typeof body === "object" && body !== null && "code" in body && body.code === "rest_no_route"
+	);
 }
 
 // =============================================================================
@@ -819,7 +882,12 @@ function getRequestConfig(input: SourceInput): {
  * Convert plugin post to normalized item
  */
 function pluginPostToNormalizedItem(post: PluginPost, siteUrl: string): NormalizedItem {
-	const content = post.content ? gutenbergToPortableText(post.content) : [];
+	const content = post.content
+		? gutenbergToPortableText(
+				post.content,
+				post.attachments ? { attachments: { post: post.id, media: post.attachments } } : {},
+			)
+		: [];
 	relativizeContentLinks(content, siteUrl);
 
 	// Extract categories and tags from taxonomies

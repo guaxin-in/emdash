@@ -1,21 +1,16 @@
 /**
- * WordPress REST API probe
+ * WordPress REST API source
  *
- * Probes self-hosted WordPress sites to detect capabilities.
- * This source is probe-only - it tells users what's available
- * and suggests next steps (usually: upload WXR file).
+ * Probes self-hosted WordPress sites and imports them through the core REST
+ * API. With an administrator's application password the import reads the
+ * same content the EmDash Exporter plugin serves, through the plugin import
+ * flow, so the site needs no plugin and no export file.
  */
 
 import { ssrfSafeFetch, validateExternalUrl } from "../ssrf.js";
-import type {
-	ImportSource,
-	ImportAnalysis,
-	ImportContext,
-	SourceInput,
-	SourceProbeResult,
-	FetchOptions,
-	NormalizedItem,
-} from "../types.js";
+import type { ImportSource, SourceProbeResult } from "../types.js";
+import { discard } from "./wordpress-core-api.js";
+import { wordpressPluginSource } from "./wordpress-plugin.js";
 
 const TRAILING_SLASHES = /\/+$/;
 const WP_JSON_SUFFIX = /\/wp-json\/?$/;
@@ -55,19 +50,20 @@ export const wordpressRestSource: ImportSource = {
 				signal: AbortSignal.timeout(10000),
 			});
 
-			if (!response.ok) {
-				// Try alternate location (some sites use different prefix)
-				const altResponse = await ssrfSafeFetch(`${siteUrl}/?rest_route=/`, {
-					headers: { Accept: "application/json" },
-					signal: AbortSignal.timeout(10000),
-				});
+			if (!response.ok) discard(response);
+			const discovery = response.ok
+				? response
+				: await ssrfSafeFetch(`${siteUrl}/?rest_route=/`, {
+						headers: { Accept: "application/json" },
+						signal: AbortSignal.timeout(10000),
+					});
 
-				if (!altResponse.ok) {
-					return null;
-				}
+			if (!discovery.ok) {
+				discard(discovery);
+				return null;
 			}
 
-			const data: WpApiDiscovery = await response.json();
+			const data: WpApiDiscovery = await discovery.json();
 
 			// Check if this looks like WordPress
 			if (!data.namespaces?.includes("wp/v2")) {
@@ -90,24 +86,26 @@ export const wordpressRestSource: ImportSource = {
 				},
 				capabilities: {
 					publicContent: true,
-					privateContent: false, // Would need auth
-					customPostTypes: false, // Only if show_in_rest: true
-					allMeta: false, // Only if registered for REST
+					privateContent: hasAppPasswords,
+					customPostTypes: hasAppPasswords,
+					allMeta: false,
 					mediaStream: true,
 				},
 				auth: hasAppPasswords
 					? {
 							type: "password",
 							instructions:
-								"To import drafts and private content, create an Application Password in WordPress → Users → Your Profile → Application Passwords",
+								"Approve an application password for an administrator in WordPress to import everything, including drafts, menus, comments and SEO data.",
 						}
 					: undefined,
 				preview,
-				suggestedAction: {
-					type: "upload",
-					instructions:
-						"For a complete import including drafts, custom post types, and all metadata, export your content from WordPress (Tools → Export) and upload the file here.",
-				},
+				suggestedAction: hasAppPasswords
+					? { type: "proceed" }
+					: {
+							type: "upload",
+							instructions:
+								"This site doesn't accept application passwords, which WordPress only offers over HTTPS. Export your content from WordPress (Tools → Export) and upload the file here.",
+						},
 			};
 		} catch {
 			// Probe failed - not a WordPress site or not accessible
@@ -115,16 +113,9 @@ export const wordpressRestSource: ImportSource = {
 		}
 	},
 
-	async analyze(_input: SourceInput, _context: ImportContext): Promise<ImportAnalysis> {
-		// REST-only import not implemented - we use this for probe only
-		// and suggest WXR upload for actual import
-		throw new Error("Direct REST API import not implemented. Please upload a WXR export file.");
-	},
-
-	// eslint-disable-next-line require-yield
-	async *fetchContent(_input: SourceInput, _options: FetchOptions): AsyncGenerator<NormalizedItem> {
-		throw new Error("Direct REST API import not implemented. Please upload a WXR export file.");
-	},
+	analyze: wordpressPluginSource.analyze,
+	fetchContent: wordpressPluginSource.fetchContent,
+	fetchMedia: wordpressPluginSource.fetchMedia,
 };
 
 /**
