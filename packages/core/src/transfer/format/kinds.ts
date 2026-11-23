@@ -55,6 +55,7 @@ export const RECORD_KINDS = [
 	"redirect",
 	"comment",
 	"comment_reaction",
+	"import_source",
 	"setting",
 ] as const;
 
@@ -523,6 +524,21 @@ export const commentReactionRecordSchema = z.strictObject({
 	createdAt: timestamp.optional(),
 });
 
+export const importSourceRecordSchema = z.strictObject({
+	kind: z.literal("import_source"),
+	id: portableIdSchema,
+	source: longText.min(1),
+	sourceKind: shortString.min(1),
+	sourceId: shortString.min(1),
+	targetId: portableIdSchema,
+	collection: identifierSchema.optional(),
+	sourceUrl: longText.optional(),
+	completedAt: timestamp.optional(),
+	preexisting: z.boolean(),
+	pending: z.boolean(),
+	createdAt: timestamp.optional(),
+});
+
 export const settingRecordSchema = z.strictObject({
 	kind: z.literal("setting"),
 	id: z.enum(PORTABLE_SETTING_NAMES),
@@ -557,6 +573,7 @@ export type SectionRecord = z.infer<typeof sectionRecordSchema>;
 export type RedirectRecord = z.infer<typeof redirectRecordSchema>;
 export type CommentRecord = z.infer<typeof commentRecordSchema>;
 export type CommentReactionRecord = z.infer<typeof commentReactionRecordSchema>;
+export type ImportSourceRecord = z.infer<typeof importSourceRecordSchema>;
 export type SettingRecord = z.infer<typeof settingRecordSchema>;
 
 export const RECORD_SCHEMAS = Object.freeze({
@@ -588,6 +605,7 @@ export const RECORD_SCHEMAS = Object.freeze({
 	redirect: redirectRecordSchema,
 	comment: commentRecordSchema,
 	comment_reaction: commentReactionRecordSchema,
+	import_source: importSourceRecordSchema,
 	setting: settingRecordSchema,
 } satisfies Record<RecordKind, z.ZodType<{ kind: string; id: string }>>);
 
@@ -745,6 +763,7 @@ export const KIND_REFERENCES: Readonly<Record<RecordKind, readonly KindReference
 			{ property: "authorPrincipal", targets: ["principal"], by: "id" },
 		],
 		comment_reaction: [{ property: "commentId", targets: ["comment"], by: "id" }],
+		import_source: [],
 		setting: [],
 	});
 
@@ -846,6 +865,7 @@ export const IMPORT_STAGE_KINDS: Readonly<Record<ImportRecordStage, readonly Rec
 			"redirect",
 			"comment",
 			"comment_reaction",
+			"import_source",
 			"setting",
 		],
 	});
@@ -883,6 +903,7 @@ export const sitePackageRecordSchema = z.discriminatedUnion("kind", [
 	redirectRecordSchema,
 	commentRecordSchema,
 	commentReactionRecordSchema,
+	importSourceRecordSchema,
 	settingRecordSchema,
 ]);
 

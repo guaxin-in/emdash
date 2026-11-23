@@ -86,6 +86,7 @@ const FLAT_KINDS: Readonly<Record<FlatKind, FlatKindConfig>> = {
 			voter_hash: await hmacHex(context.operation.stagingSecret, `comment_reaction:${record.id}`),
 		}),
 	},
+	import_source: { key: ID_KEY },
 	setting: {
 		key: ["name"],
 		conflict: { type: "update", target: ["name"], update: ["value", "revision"] },

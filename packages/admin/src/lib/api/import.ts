@@ -512,6 +512,8 @@ export interface RewriteUrlsResult {
 	byCollection: Record<string, number>;
 	urlsRewritten: number;
 	errors: Array<{ collection: string; id: string; error: string }>;
+	done?: boolean;
+	nextCursor?: string;
 }
 
 /**
@@ -519,16 +521,18 @@ export interface RewriteUrlsResult {
  *
  * @param attachments - Array of attachments to import
  * @param onProgress - Callback for progress updates (optional)
+ * @param source - WordPress site URL; attachments imported from it before are reused
  * @returns Final import result
  */
 export async function importWxrMedia(
 	attachments: AttachmentInfo[],
 	onProgress?: (progress: MediaImportProgress) => void,
+	source?: string,
 ): Promise<MediaImportResult> {
 	const response = await apiFetch(`${API_BASE}/import/wordpress/media`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ attachments, stream: !!onProgress }),
+		body: JSON.stringify({ attachments, stream: !!onProgress, source }),
 	});
 
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to import media`));
@@ -617,6 +621,7 @@ const MEDIA_BATCH_SIZE = 5;
 export async function importWxrMediaBatched(
 	attachments: AttachmentInfo[],
 	onProgress?: (progress: MediaImportProgress) => void,
+	source?: string,
 ): Promise<MediaImportResult> {
 	const merged: MediaImportResult = { imported: [], failed: [], urlMap: {} };
 
@@ -631,6 +636,7 @@ export async function importWxrMediaBatched(
 						current: offset + progress.current,
 						total: attachments.length,
 					})),
+			source,
 		);
 		merged.imported.push(...result.imported);
 		merged.failed.push(...result.failed);
@@ -721,12 +727,27 @@ export async function rewriteContentUrls(
 	urlMap: Record<string, string>,
 	collections?: string[],
 ): Promise<RewriteUrlsResult> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress/rewrite-urls`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ urlMap, collections }),
-	});
-	return parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`));
+	const merged: RewriteUrlsResult = { updated: 0, byCollection: {}, urlsRewritten: 0, errors: [] };
+	let cursor: string | null = null;
+	for (;;) {
+		const response = await apiFetch(`${API_BASE}/import/wordpress/rewrite-urls`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ urlMap, collections, cursor }),
+		});
+		const batch = await parseApiResponse<RewriteUrlsResult>(
+			response,
+			i18n._(msg`Failed to rewrite URLs`),
+		);
+		merged.updated += batch.updated;
+		merged.urlsRewritten += batch.urlsRewritten;
+		merged.errors.push(...batch.errors);
+		for (const [collection, count] of Object.entries(batch.byCollection)) {
+			merged.byCollection[collection] = (merged.byCollection[collection] ?? 0) + count;
+		}
+		if (batch.done !== false || !batch.nextCursor) return merged;
+		cursor = batch.nextCursor;
+	}
 }
 
 // =============================================================================

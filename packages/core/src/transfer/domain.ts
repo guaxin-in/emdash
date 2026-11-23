@@ -68,6 +68,7 @@ const MUST_BE_EMPTY = [
 	"_emdash_comments",
 	"_emdash_comment_reactions",
 	"_emdash_redirects",
+	"_emdash_import_sources",
 ] as const;
 
 function isSeededSource(source: string | null): boolean {

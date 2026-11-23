@@ -338,6 +338,7 @@ export interface EmDashHandlers {
 	handleContentCreate: (
 		collection: string,
 		body: {
+			id?: string;
 			data: Record<string, unknown>;
 			slug?: string | null;
 			status?: string;

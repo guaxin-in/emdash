@@ -4,7 +4,8 @@
  * `manifest.features` lists every feature the package uses (sorted);
  * `manifest.requiredFeatures` is the subset a reader must understand to import
  * it. Readers reject a package whose required features include one they do not
- * know. Every v1 feature is required when present except `comment_reactions`.
+ * know. Every v1 feature is required when present except `comment_reactions`
+ * and `import_sources`.
  */
 
 import { compareUtf16 } from "./canonical.js";
@@ -16,6 +17,7 @@ export const SITE_PACKAGE_FEATURES = [
 	"comments",
 	"content",
 	"i18n",
+	"import_sources",
 	"media",
 	"menus",
 	"principals",
@@ -33,7 +35,10 @@ export const SITE_PACKAGE_FEATURES = [
 
 export type SitePackageFeature = (typeof SITE_PACKAGE_FEATURES)[number];
 
-export const OPTIONAL_FEATURES: ReadonlySet<SitePackageFeature> = new Set(["comment_reactions"]);
+export const OPTIONAL_FEATURES: ReadonlySet<SitePackageFeature> = new Set([
+	"comment_reactions",
+	"import_sources",
+]);
 
 const FEATURE_SET: ReadonlySet<string> = new Set(SITE_PACKAGE_FEATURES);
 
@@ -75,6 +80,7 @@ export const KIND_FEATURE: Readonly<Record<RecordKind, SitePackageFeature>> = Ob
 	redirect: "redirects",
 	comment: "comments",
 	comment_reaction: "comment_reactions",
+	import_source: "import_sources",
 	setting: "settings",
 });
 

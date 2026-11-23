@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
 	buildBaseUrlMap,
+	extractMediaUrl,
 	findMatchingUrl,
 	getBaseUrl,
 	rewritePortableTextUrls,
@@ -211,5 +212,125 @@ describe("WordPress import URL rewriting", () => {
 		rewritePortableTextUrls(blocks, map, buildBaseUrlMap(map));
 
 		expect(JSON.stringify(blocks)).not.toContain("wp-content");
+	});
+});
+
+describe("WordPress scaled originals", () => {
+	const uploads = "https://example.com/wp-content/uploads/2026/01";
+	const scaled = `${uploads}/photo-scaled.jpg`;
+	const sizeCopy = `${uploads}/photo-1024x768.jpg`;
+	const newUrl = "/_emdash/api/media/file/photo.jpg";
+	const urlMap = { [scaled]: newUrl };
+
+	it("rewrites a size copy of a scaled original in an image block", () => {
+		const blocks: PortableTextBlock[] = [
+			{ _type: "image", _key: "i", asset: { _type: "reference", _ref: sizeCopy, url: sizeCopy } },
+		];
+
+		const result = rewritePortableTextUrls(blocks, urlMap, buildBaseUrlMap(urlMap));
+
+		expect(result).toEqual({ changed: true, urlsRewritten: 1 });
+		expect(blocks[0]?.asset).toMatchObject({ url: newUrl, _ref: newUrl });
+	});
+
+	it("rewrites a size copy of a scaled original in a media field", () => {
+		const value = JSON.stringify({ provider: "external", id: "", src: sizeCopy });
+
+		expect(findMatchingUrl(extractMediaUrl(value), urlMap, buildBaseUrlMap(urlMap))).toBe(newUrl);
+	});
+
+	it("rewrites size copies and the unscaled name of a scaled original in HTML", () => {
+		const html = `<img src="${sizeCopy}"><a href="${uploads}/photo.jpg">full</a><img src="${uploads}/photo-scaled-300x200.jpg">`;
+
+		const result = rewriteStringUrls(html, urlMap, buildBaseUrlMap(urlMap));
+
+		expect(result.newValue).toBe(
+			`<img src="${newUrl}"><a href="${newUrl}">full</a><img src="${newUrl}">`,
+		);
+	});
+
+	it("leaves a different file that shares the name prefix untouched", () => {
+		const other = `${uploads}/photo-other-1024x768.jpg`;
+		const baseMap = buildBaseUrlMap(urlMap);
+
+		expect(findMatchingUrl(other, urlMap, baseMap)).toBeNull();
+		expect(rewriteStringUrls(`<img src="${other}">`, urlMap, baseMap).changed).toBe(false);
+	});
+
+	it("keeps the mapping of an unscaled attachment with the same name", () => {
+		const unscaledUrl = "/_emdash/api/media/file/other-photo.jpg";
+		for (const map of [
+			{ [`${uploads}/photo.jpg`]: unscaledUrl, ...urlMap },
+			{ ...urlMap, [`${uploads}/photo.jpg`]: unscaledUrl },
+		]) {
+			const baseMap = buildBaseUrlMap(map);
+			expect(findMatchingUrl(sizeCopy, map, baseMap)).toBe(unscaledUrl);
+			expect(findMatchingUrl(scaled, map, baseMap)).toBe(newUrl);
+			expect(rewriteStringUrls(`<img src="${sizeCopy}">`, map, baseMap).newValue).toBe(
+				`<img src="${unscaledUrl}">`,
+			);
+		}
+	});
+});
+
+describe("WordPress rotated and edited originals", () => {
+	const uploads = "https://example.com/wp-content/uploads/2026/01";
+	const rotated = `${uploads}/photo-rotated.jpg`;
+	const sizeCopy = `${uploads}/photo-1024x768.jpg`;
+	const newUrl = "/_emdash/api/media/file/photo.jpg";
+	const urlMap = { [rotated]: newUrl };
+
+	it("rewrites a size copy of a rotated original in an image block", () => {
+		const blocks: PortableTextBlock[] = [
+			{ _type: "image", _key: "i", asset: { _type: "reference", _ref: sizeCopy, url: sizeCopy } },
+		];
+
+		const result = rewritePortableTextUrls(blocks, urlMap, buildBaseUrlMap(urlMap));
+
+		expect(result).toEqual({ changed: true, urlsRewritten: 1 });
+		expect(blocks[0]?.asset).toMatchObject({ url: newUrl, _ref: newUrl });
+	});
+
+	it("rewrites a size copy of a rotated original in a media field", () => {
+		const value = JSON.stringify({ provider: "external", id: "", src: sizeCopy });
+
+		expect(findMatchingUrl(extractMediaUrl(value), urlMap, buildBaseUrlMap(urlMap))).toBe(newUrl);
+	});
+
+	it("rewrites size copies of a rotated original in HTML", () => {
+		const html = `<img src="${sizeCopy}"><img src="${uploads}/photo-rotated-300x200.jpg">`;
+
+		expect(rewriteStringUrls(html, urlMap, buildBaseUrlMap(urlMap)).newValue).toBe(
+			`<img src="${newUrl}"><img src="${newUrl}">`,
+		);
+	});
+
+	it("keeps the mapping of an unrotated attachment with the same name", () => {
+		const unrotatedUrl = "/_emdash/api/media/file/other-photo.jpg";
+		for (const map of [
+			{ [`${uploads}/photo.jpg`]: unrotatedUrl, ...urlMap },
+			{ ...urlMap, [`${uploads}/photo.jpg`]: unrotatedUrl },
+		]) {
+			const baseMap = buildBaseUrlMap(map);
+			expect(findMatchingUrl(sizeCopy, map, baseMap)).toBe(unrotatedUrl);
+			expect(findMatchingUrl(rotated, map, baseMap)).toBe(newUrl);
+			expect(rewriteStringUrls(`<img src="${sizeCopy}">`, map, baseMap).newValue).toBe(
+				`<img src="${unrotatedUrl}">`,
+			);
+		}
+	});
+
+	it("rewrites size copies of an edited image but not its unedited original", () => {
+		const edited = `${uploads}/photo-e1700000000000.jpg`;
+		const editedCopy = `${uploads}/photo-e1700000000000-300x200.jpg`;
+		const map = { [edited]: newUrl };
+		const baseMap = buildBaseUrlMap(map);
+
+		expect(findMatchingUrl(editedCopy, map, baseMap)).toBe(newUrl);
+		expect(rewriteStringUrls(`<img src="${editedCopy}">`, map, baseMap).newValue).toBe(
+			`<img src="${newUrl}">`,
+		);
+		expect(findMatchingUrl(`${uploads}/photo.jpg`, map, baseMap)).toBeNull();
+		expect(findMatchingUrl(sizeCopy, map, baseMap)).toBeNull();
 	});
 });

@@ -509,7 +509,10 @@ export function isTypeCompatible(requiredType: string, existingType: string): bo
 // Byline Import Utilities
 // =============================================================================
 
+import { ulid } from "ulidx";
+
 import type { BylineRepository } from "../database/repositories/byline.js";
+import type { ImportSourceRepository } from "../database/repositories/import-source.js";
 import { slugify as slugifyFn } from "../utils/slugify.js";
 
 const MAX_SLUG_COLLISION_ATTEMPTS = 1000;
@@ -538,7 +541,9 @@ export async function ensureUniqueBylineSlug(
 
 /**
  * Resolve (find-or-create) a byline for an imported WordPress author.
- * Caches results in `cache` keyed by `authorLogin:mappedUserId`.
+ * Caches results in `cache` keyed by `authorLogin:mappedUserId`. With an
+ * import source registry, the byline registered for the login is reused
+ * across chunks and runs.
  */
 export async function resolveImportByline(
 	authorLogin: string | undefined,
@@ -546,32 +551,46 @@ export async function resolveImportByline(
 	mappedUserId: string | undefined,
 	bylineRepo: BylineRepository,
 	cache: Map<string, string>,
+	importSource?: ImportSourceRepository,
 ): Promise<string | undefined> {
 	if (!authorLogin) return undefined;
 	const cacheKey = `${authorLogin}:${mappedUserId ?? ""}`;
 	const cached = cache.get(cacheKey);
 	if (cached) return cached;
 
-	if (mappedUserId) {
-		const existingForUser = await bylineRepo.findByUserId(mappedUserId);
-		if (existingForUser) {
-			cache.set(cacheKey, existingForUser.id);
-			return existingForUser.id;
+	const registered = await importSource?.get("byline", authorLogin);
+	if (registered && (await bylineRepo.findById(registered.targetId))) {
+		if (registered.pending) {
+			await importSource?.confirm("byline", authorLogin, { completed: true });
 		}
+		cache.set(cacheKey, registered.targetId);
+		return registered.targetId;
 	}
 
-	const name = displayName || authorLogin;
-	const slugBase = slugifyFn(authorLogin);
-	const slug = await ensureUniqueBylineSlug(bylineRepo, slugBase || "author");
-	const created = await bylineRepo.create({
+	const existingForUser = mappedUserId ? await bylineRepo.findByUserId(mappedUserId) : null;
+	if (existingForUser) {
+		await importSource?.register("byline", authorLogin, existingForUser.id, { completed: true });
+		cache.set(cacheKey, existingForUser.id);
+		return existingForUser.id;
+	}
+
+	// Registered before it is created, so a run that dies in between is
+	// finished with the same byline instead of a second one.
+	const bylineId = registered?.pending ? registered.targetId : ulid();
+	if (importSource && !registered?.pending) {
+		await importSource.register("byline", authorLogin, bylineId, { pending: true });
+	}
+	const slug = await ensureUniqueBylineSlug(bylineRepo, slugifyFn(authorLogin) || "author");
+	await bylineRepo.create({
+		id: bylineId,
 		slug,
-		displayName: name,
+		displayName: displayName || authorLogin,
 		userId: mappedUserId ?? null,
 		isGuest: !mappedUserId,
 	});
-
-	cache.set(cacheKey, created.id);
-	return created.id;
+	await importSource?.confirm("byline", authorLogin, { completed: true });
+	cache.set(cacheKey, bylineId);
+	return bylineId;
 }
 
 // =============================================================================

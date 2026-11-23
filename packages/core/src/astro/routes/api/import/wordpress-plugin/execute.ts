@@ -15,6 +15,7 @@ import {
 	type WxrTag,
 	type WxrTerm,
 } from "emdash";
+import { ulid } from "ulidx";
 import type { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
@@ -23,6 +24,7 @@ import { handleTaxonomyCreate } from "#api/handlers/taxonomies.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpPluginExecuteBody } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
+import { type ImportSourceRecord, ImportSourceRepository } from "#db/repositories/import-source.js";
 import { importCommentsFromPlugin } from "#import/comments.js";
 import { getSource, SiteChallengeError } from "#import/index.js";
 import { importMenusFromPlugin } from "#import/menus.js";
@@ -36,7 +38,12 @@ import {
 	fetchPluginTaxonomies,
 } from "#import/sources/wordpress-plugin.js";
 import { resolveAndValidateExternalUrl, SsrfError } from "#import/ssrf.js";
-import type { ImportConfig, ImportResult, NormalizedItem } from "#import/types.js";
+import type {
+	ImportConfig,
+	ImportResult,
+	ImportSkippedItem,
+	NormalizedItem,
+} from "#import/types.js";
 import { resolveImportByline, sanitizeCollectionSlug, sanitizeFieldSlug } from "#import/utils.js";
 import {
 	attachPostTaxonomies,
@@ -46,6 +53,7 @@ import {
 } from "#import/wxr-taxonomies.js";
 import type { FieldType } from "#schema/types.js";
 import type { EmDashHandlers, EmDashManifest } from "#types";
+import { chunks, SQL_BATCH_SIZE } from "#utils/chunks.js";
 import { slugify } from "#utils/slugify.js";
 
 import { importMediaWithProgress } from "../wordpress/media.js";
@@ -104,6 +112,17 @@ interface ChunkResponse {
 
 function emptyImportResult(): ImportResult {
 	return { success: true, imported: 0, skipped: 0, errors: [], byCollection: {} };
+}
+
+/** Record a failed step in the result. Bot challenges still abort the import. */
+function reportStepError(result: ImportResult, title: string, error: unknown): void {
+	if (error instanceof SiteChallengeError) throw error;
+	console.warn(`[WP Plugin Import] ${title} failed:`, error);
+	result.errors.push({ title, error: errorMessage(error) });
+}
+
+function errorMessage(error: unknown): string {
+	return error instanceof Error && error.message ? error.message : String(error);
 }
 
 function parseIdMap(idMap: Record<string, { id: string; collection: string }> | undefined): {
@@ -185,18 +204,26 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			return apiSuccess(chunk);
 		}
 
+		const importSource = new ImportSourceRepository(emdash.db, body.url);
+		const stepErrors = emptyImportResult();
+
 		// Pre-create taxonomy defs (for custom CPT taxonomies) and terms so
 		// per-post assignments can attach.
-		// Non-fatal: a site whose /taxonomies call fails still gets content.
 		let taxonomyPlan: TaxonomyImportPlan | undefined;
 		let taxonomyDefsCreated: string[] = [];
 		try {
-			const built = await buildTaxonomyPlan(emdash, body.url, body.token, config);
+			const built = await buildTaxonomyPlan(
+				emdash,
+				body.url,
+				body.token,
+				config,
+				importSource,
+				stepErrors.errors,
+			);
 			taxonomyPlan = built.plan;
 			taxonomyDefsCreated = built.defsCreated;
 		} catch (e) {
-			if (e instanceof SiteChallengeError) throw e;
-			console.warn("[WP Plugin Import] Taxonomy pre-import failed:", e);
+			reportStepError(stepErrors, "Taxonomies", e);
 		}
 
 		// Import content (including drafts since we have auth)
@@ -209,17 +236,19 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			emdash,
 			emdashManifest,
 			taxonomyPlan,
+			undefined,
+			importSource,
 		);
+		result.errors.unshift(...stepErrors.errors);
 
 		// Import navigation menus, resolving item references through the
 		// WP-post-ID -> EmDash-ID map collected during the content pass.
 		if (config.importMenus !== false) {
-			await importMenusInto(result, emdash, body.url, body.token, contentIdMap);
+			await importMenusInto(result, emdash, body.url, body.token, contentIdMap, importSource);
 		}
 
 		// Import comments into EmDash's native comments table, preserving
 		// authors, dates, threading, and approval status.
-		// Non-fatal: older plugin versions have no /comments endpoint.
 		try {
 			const comments = await fetchPluginComments(body.url, body.token);
 			if (comments.length > 0) {
@@ -228,6 +257,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 					emdash.db,
 					contentIdMap,
 					collectionByWpId,
+					undefined,
+					importSource,
 				);
 				result.comments = {
 					imported: commentsResult.imported,
@@ -241,19 +272,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
 				}
 			}
 		} catch (e) {
-			if (e instanceof SiteChallengeError) throw e;
-			console.warn("[WP Plugin Import] Comment import failed:", e);
+			reportStepError(result, "Comments", e);
 		}
 
 		// Apply site identity (title, tagline, logo, favicon) from the source
 		// site's options, replacing the starter template's seed placeholders.
-		// Non-fatal unless bot protection challenges the request.
-		try {
-			result.siteSettings = await applySiteSettings(emdash, body.url, body.token, config);
-		} catch (e) {
-			if (e instanceof SiteChallengeError) throw e;
-			console.warn("[WP Plugin Import] Site settings import failed:", e);
-		}
+		await applySiteSettingsInto(result, emdash, body.url, body.token, config);
+		result.success = result.errors.length === 0;
 
 		if (taxonomyDefsCreated.length > 0) {
 			result.taxonomiesCreated = taxonomyDefsCreated;
@@ -276,7 +301,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
 /**
  * Import navigation menus into `result`, resolving item references through
  * the WP-post-ID -> EmDash-ID map collected during the content pass.
- * Non-fatal: older plugin versions have no /menus endpoint.
  */
 async function importMenusInto(
 	result: ImportResult,
@@ -284,11 +308,12 @@ async function importMenusInto(
 	url: string,
 	token: string,
 	contentIdMap: Map<number, string>,
+	importSource: ImportSourceRepository,
 ): Promise<void> {
 	try {
 		const menus = await fetchPluginMenus(url, token);
 		if (menus.length > 0) {
-			const menuResult = await importMenusFromPlugin(menus, emdash.db, contentIdMap);
+			const menuResult = await importMenusFromPlugin(menus, emdash.db, contentIdMap, importSource);
 			result.menus = {
 				created: menuResult.menusCreated,
 				items: menuResult.itemsCreated,
@@ -296,30 +321,40 @@ async function importMenusInto(
 			for (const menuError of menuResult.errors) {
 				result.errors.push({ title: `Menu: ${menuError.menu}`, error: menuError.error });
 			}
+			for (const menu of menuResult.preexisting ?? []) {
+				(result.skippedPreexisting ??= []).push(menuSkippedItem(menu));
+			}
+			for (const menu of menuResult.deleted ?? []) {
+				(result.skippedTrashed ??= []).push(menuSkippedItem(menu));
+			}
 		}
 	} catch (e) {
-		if (e instanceof SiteChallengeError) throw e;
-		console.warn("[WP Plugin Import] Menu import failed:", e);
+		reportStepError(result, "Menus", e);
 	}
+}
+
+function menuSkippedItem(menu: { sourceId: string; label: string }): ImportSkippedItem {
+	return { kind: "menu", sourceId: menu.sourceId, title: menu.label };
 }
 
 type ExecuteBody = z.infer<typeof wpPluginExecuteBody>;
 
-/** Dispatch one chunk of work for the requested phase. */
-async function runImportPhase(
+/** Dispatch one chunk of work for the requested phase. Exported for tests. */
+export async function runImportPhase(
 	emdash: EmDashHandlers,
 	body: ExecuteBody,
 	config: WpPluginImportConfig,
 	postTypes: string[],
 	manifest: EmDashManifest,
 ): Promise<ChunkResponse> {
+	const importSource = new ImportSourceRepository(emdash.db, body.url);
 	switch (body.phase) {
 		case "content":
-			return runContentChunk(emdash, body, config, postTypes, manifest);
+			return runContentChunk(emdash, body, config, postTypes, manifest, importSource);
 		case "comments":
-			return runCommentsChunk(emdash, body);
+			return runCommentsChunk(emdash, body, importSource);
 		case "finalize":
-			return runFinalizePhase(emdash, body, config);
+			return runFinalizePhase(emdash, body, config, importSource);
 		case undefined:
 			throw new Error("runImportPhase called without a phase");
 		default:
@@ -339,6 +374,7 @@ async function runContentChunk(
 	config: WpPluginImportConfig,
 	postTypes: string[],
 	manifest: EmDashManifest,
+	importSource: ImportSourceRepository,
 ): Promise<ChunkResponse> {
 	const cursor = body.cursor ?? { postTypeIndex: 0, page: 1 };
 	const postType = postTypes[cursor.postTypeIndex];
@@ -347,19 +383,26 @@ async function runContentChunk(
 	}
 
 	const isFirstChunk = cursor.postTypeIndex === 0 && cursor.page === 1;
+	const stepErrors = emptyImportResult();
 	let taxonomyPlan: TaxonomyImportPlan | undefined;
 	let taxonomyDefsCreated: string[] = [];
 	try {
 		if (isFirstChunk) {
-			const built = await buildTaxonomyPlan(emdash, body.url, body.token, config);
+			const built = await buildTaxonomyPlan(
+				emdash,
+				body.url,
+				body.token,
+				config,
+				importSource,
+				stepErrors.errors,
+			);
 			taxonomyPlan = built.plan;
 			taxonomyDefsCreated = built.defsCreated;
 		} else {
-			taxonomyPlan = await loadTaxonomyPlanFromDb(emdash.db);
+			taxonomyPlan = await loadTaxonomyPlan(emdash, body.url, body.token, importSource);
 		}
 	} catch (e) {
-		if (e instanceof SiteChallengeError) throw e;
-		console.warn("[WP Plugin Import] Taxonomy pre-import failed:", e);
+		reportStepError(stepErrors, "Taxonomies", e);
 	}
 
 	const page = await fetchPluginContentPage({
@@ -382,7 +425,10 @@ async function runContentChunk(
 		manifest,
 		taxonomyPlan,
 		translationGroupMap,
+		importSource,
 	);
+	result.errors.unshift(...stepErrors.errors);
+	result.success = result.errors.length === 0;
 
 	if (taxonomyDefsCreated.length > 0) {
 		result.taxonomiesCreated = taxonomyDefsCreated;
@@ -415,7 +461,11 @@ async function runContentChunk(
  * parents precede children across pages). Requires the accumulated idMap
  * from the content phase; threading roots accumulate in `commentRoots`.
  */
-async function runCommentsChunk(emdash: EmDashHandlers, body: ExecuteBody): Promise<ChunkResponse> {
+async function runCommentsChunk(
+	emdash: EmDashHandlers,
+	body: ExecuteBody,
+	importSource: ImportSourceRepository,
+): Promise<ChunkResponse> {
 	const page = body.cursor?.page ?? 1;
 	const result = emptyImportResult();
 
@@ -435,6 +485,7 @@ async function runCommentsChunk(emdash: EmDashHandlers, body: ExecuteBody): Prom
 			contentIdMap,
 			collectionByWpId,
 			rootIds,
+			importSource,
 		);
 		result.comments = {
 			imported: commentsResult.imported,
@@ -464,20 +515,16 @@ async function runFinalizePhase(
 	emdash: EmDashHandlers,
 	body: ExecuteBody,
 	config: WpPluginImportConfig,
+	importSource: ImportSourceRepository,
 ): Promise<ChunkResponse> {
 	const result = emptyImportResult();
 	const { contentIdMap } = parseIdMap(body.idMap);
 
 	if (config.importMenus !== false) {
-		await importMenusInto(result, emdash, body.url, body.token, contentIdMap);
+		await importMenusInto(result, emdash, body.url, body.token, contentIdMap, importSource);
 	}
 
-	try {
-		result.siteSettings = await applySiteSettings(emdash, body.url, body.token, config);
-	} catch (e) {
-		if (e instanceof SiteChallengeError) throw e;
-		console.warn("[WP Plugin Import] Site settings import failed:", e);
-	}
+	await applySiteSettingsInto(result, emdash, body.url, body.token, config);
 
 	result.success = result.errors.length === 0;
 	return { success: true, result, done: true };
@@ -643,6 +690,7 @@ export async function ensureCustomTaxonomyDefs(
 	db: EmDashHandlers["db"],
 	taxonomies: Awaited<ReturnType<typeof fetchPluginTaxonomies>>,
 	config: WpPluginImportConfig,
+	errors?: ImportResult["errors"],
 ): Promise<string[]> {
 	const created: string[] = [];
 	for (const taxonomy of taxonomies) {
@@ -681,32 +729,60 @@ export async function ensureCustomTaxonomyDefs(
 				`[WP Plugin Import] Could not create taxonomy '${taxonomy.name}':`,
 				result.error.message,
 			);
+			errors?.push({ title: `Taxonomy: ${taxonomy.name}`, error: result.error.message });
 		}
 	}
 	return created;
 }
 
-async function buildTaxonomyPlan(
+type PluginTaxonomies = Awaited<ReturnType<typeof fetchPluginTaxonomies>>;
+
+interface SourceTerm {
+	sourceId: string;
+	taxonomy: string;
+	slug: string;
+}
+
+function sourceTermsOf(taxonomies: PluginTaxonomies): SourceTerm[] {
+	const terms: SourceTerm[] = [];
+	for (const taxonomy of taxonomies) {
+		if (taxonomy.name === "nav_menu" || taxonomy.name === "post_format") continue;
+		const emdashTaxonomy = taxonomy.name === "post_tag" ? "tag" : taxonomy.name;
+		for (const term of taxonomy.terms) {
+			terms.push({ sourceId: String(term.id), taxonomy: emdashTaxonomy, slug: term.slug });
+		}
+	}
+	return terms;
+}
+
+export async function buildTaxonomyPlan(
 	emdash: EmDashHandlers,
 	url: string,
 	token: string,
 	config: WpPluginImportConfig,
+	importSource?: ImportSourceRepository,
+	errors?: ImportResult["errors"],
 ): Promise<{ plan: TaxonomyImportPlan; defsCreated: string[] }> {
 	const taxonomies = await fetchPluginTaxonomies(url, token);
 
-	const defsCreated = await ensureCustomTaxonomyDefs(emdash.db, taxonomies, config);
+	const defsCreated = await ensureCustomTaxonomyDefs(emdash.db, taxonomies, config, errors);
 
+	const registered = importSource
+		? await importSource.list("term")
+		: new Map<string, ImportSourceRecord>();
 	const categories: WxrCategory[] = [];
 	const tags: WxrTag[] = [];
 	const terms: WxrTerm[] = [];
 
 	for (const taxonomy of taxonomies) {
+		if (taxonomy.name === "nav_menu" || taxonomy.name === "post_format") continue;
 		for (const term of taxonomy.terms) {
+			if (registered.has(String(term.id))) continue;
 			if (taxonomy.name === "category") {
 				categories.push({ nicename: term.slug, name: term.name, description: term.description });
 			} else if (taxonomy.name === "post_tag") {
 				tags.push({ slug: term.slug, name: term.name, description: term.description });
-			} else if (taxonomy.name !== "nav_menu" && taxonomy.name !== "post_format") {
+			} else {
 				terms.push({
 					id: term.id,
 					taxonomy: taxonomy.name,
@@ -719,27 +795,111 @@ async function buildTaxonomyPlan(
 	}
 
 	const plan = await preImportWxrTaxonomies(emdash.db, [], categories, tags, terms, undefined);
+	if (!importSource) return { plan, defsCreated };
+
+	const sourceTerms = sourceTermsOf(taxonomies);
+	for (const term of sourceTerms) {
+		if (registered.has(term.sourceId)) continue;
+		const targetId = plan.termIdByNameAndSlug.get(term.taxonomy)?.get(term.slug);
+		if (targetId) await importSource.register("term", term.sourceId, targetId, { completed: true });
+	}
+	await applyRegisteredTerms(emdash.db, plan, sourceTerms, registered);
 	return { plan, defsCreated };
+}
+
+/**
+ * The plan for a content chunk after the first: terms are already created,
+ * so the lookup maps come from the database, with each registered source
+ * term resolved to its CMS term even when the term was renamed there.
+ */
+async function loadTaxonomyPlan(
+	emdash: EmDashHandlers,
+	url: string,
+	token: string,
+	importSource: ImportSourceRepository,
+): Promise<TaxonomyImportPlan> {
+	const taxonomies = await fetchPluginTaxonomies(url, token);
+	const plan = await loadTaxonomyPlanFromDb(emdash.db);
+	await applyRegisteredTerms(
+		emdash.db,
+		plan,
+		sourceTermsOf(taxonomies),
+		await importSource.list("term"),
+	);
+	return plan;
+}
+
+/** Point each registered source term at its CMS term, or drop it when that term was deleted. */
+async function applyRegisteredTerms(
+	db: EmDashHandlers["db"],
+	plan: TaxonomyImportPlan,
+	sourceTerms: SourceTerm[],
+	registered: Map<string, ImportSourceRecord>,
+): Promise<void> {
+	const registeredTargets = Array.from(registered.values(), (record) => record.targetId);
+	const existingTargets = new Set<string>();
+	for (const batch of chunks(registeredTargets, SQL_BATCH_SIZE)) {
+		const rows = await db.selectFrom("taxonomies").select("id").where("id", "in", batch).execute();
+		for (const row of rows) existingTargets.add(row.id);
+	}
+
+	let definitions: TaxonomyImportPlan | undefined;
+	for (const term of sourceTerms) {
+		const record = registered.get(term.sourceId);
+		if (!record) continue;
+		let bySlug = plan.termIdByNameAndSlug.get(term.taxonomy);
+		if (!existingTargets.has(record.targetId)) {
+			bySlug?.delete(term.slug);
+			continue;
+		}
+		if (!bySlug) {
+			bySlug = new Map();
+			plan.termIdByNameAndSlug.set(term.taxonomy, bySlug);
+		}
+		bySlug.set(term.slug, record.targetId);
+		if (!plan.collectionsByTaxonomy.has(term.taxonomy)) {
+			definitions ??= await loadTaxonomyPlanFromDb(db);
+			const collections = definitions.collectionsByTaxonomy.get(term.taxonomy);
+			if (collections) plan.collectionsByTaxonomy.set(term.taxonomy, collections);
+		}
+	}
 }
 
 /**
  * Fetch the source site's options and apply its identity (title, tagline,
  * logo, favicon) as EmDash site settings, overwriting seed placeholders.
  * Logo/favicon files are side-loaded into media storage first; the later
- * full media pass dedupes them by content hash.
- *
- * Returns the list of applied setting keys.
+ * full media pass dedupes them by content hash. Records the applied keys
+ * and any failure in `result`.
  */
-async function applySiteSettings(
+async function applySiteSettingsInto(
+	result: ImportResult,
 	emdash: EmDashHandlers,
 	url: string,
 	token: string,
 	config: WpPluginImportConfig,
-): Promise<string[]> {
+): Promise<void> {
 	const wantTitle = config.importSiteTitle !== false;
 	const wantLogo = config.importLogo !== false;
-	if (!wantTitle && !wantLogo) return [];
+	if (!wantTitle && !wantLogo) {
+		result.siteSettings = [];
+		return;
+	}
+	try {
+		result.siteSettings = await applySiteSettings(emdash, url, token, wantTitle, wantLogo, result);
+	} catch (e) {
+		reportStepError(result, "Site settings", e);
+	}
+}
 
+async function applySiteSettings(
+	emdash: EmDashHandlers,
+	url: string,
+	token: string,
+	wantTitle: boolean,
+	wantLogo: boolean,
+	result: ImportResult,
+): Promise<string[]> {
 	const options = await fetchPluginOptions(url, token);
 	const parsed = parseSiteSettingsFromPlugin(options);
 	if (!wantTitle) {
@@ -766,6 +926,9 @@ async function applySiteSettings(
 			emdash.storage,
 			() => {},
 		);
+		for (const failed of mediaResult.failed) {
+			result.errors.push({ title: `Site settings: ${failed.originalUrl}`, error: failed.error });
+		}
 		for (const item of mediaResult.imported) {
 			if (item.originalUrl === parsed.logo?.url) {
 				media.logoMediaId = item.mediaId;
@@ -778,10 +941,10 @@ async function applySiteSettings(
 
 	const settingsResult = await importSiteSettings(parsed, emdash.db, true, media);
 	for (const settingError of settingsResult.errors) {
-		console.warn(
-			`[WP Plugin Import] Site setting "${settingError.setting}" failed:`,
-			settingError.error,
-		);
+		result.errors.push({
+			title: `Site setting: ${settingError.setting}`,
+			error: settingError.error,
+		});
 	}
 	return settingsResult.applied;
 }
@@ -809,6 +972,7 @@ export async function importContent(
 	manifest: EmDashManifest,
 	taxonomyPlan: TaxonomyImportPlan | undefined,
 	seedTranslationGroups?: Map<string, string>,
+	importSource?: ImportSourceRepository,
 ): Promise<{
 	result: ImportResult;
 	contentIdMap: Map<number, string>;
@@ -929,22 +1093,88 @@ export async function importContent(
 
 			// Generate slug from item slug or title
 			const slug = item.slug || slugify(item.title || `post-${item.sourceId}`);
+			const sourceId = String(item.sourceId);
+			const skippedItem: ImportSkippedItem = {
+				kind: "post",
+				sourceId,
+				title: item.title || "Untitled",
+				collection,
+				slug,
+			};
+			const trackExisting = (existingId: string) => {
+				if (item.translationGroup) {
+					translationGroupMap.set(item.translationGroup, existingId);
+				}
+				// Menus and comments may reference this post even when we skip it
+				const wpId = Number(item.sourceId);
+				if (Number.isFinite(wpId)) {
+					contentIdMap.set(wpId, existingId);
+					collectionByWpId.set(wpId, collection);
+				}
+			};
+			const attachTaxonomies = async (entryId: string): Promise<void> => {
+				if (!taxonomyPlan) return;
+				try {
+					const attached = await attachPostTaxonomies(
+						emdash.db,
+						collection,
+						entryId,
+						toWxrAssignments(item),
+						taxonomyPlan,
+					);
+					if (attached > 0) {
+						result.taxonomyAssignments = (result.taxonomyAssignments ?? 0) + attached;
+					}
+					await importSource?.markCompleted("post", sourceId);
+				} catch (e) {
+					console.warn(`[WP Plugin Import] Taxonomy attach failed for "${slug}":`, e);
+					result.errors.push({
+						title: item.title || "Untitled",
+						error: `Taxonomy assignment failed: ${errorMessage(e)}`,
+					});
+				}
+			};
+
+			const registered = await importSource?.get("post", sourceId);
+			if (registered?.preexisting) {
+				result.skipped++;
+				(result.skippedPreexisting ??= []).push(skippedItem);
+				continue;
+			}
+			let pendingId: string | undefined;
+			if (registered?.pending) {
+				const target = await contentRepo.findByIdIncludingTrashed(collection, registered.targetId);
+				if (target) {
+					await importSource?.confirm("post", sourceId);
+				} else {
+					pendingId = registered.targetId;
+				}
+			}
+			if (registered && !pendingId) {
+				const target = await contentRepo.findByIdIncludingTrashed(collection, registered.targetId);
+				result.skipped++;
+				if (!target || target.deletedAt) {
+					(result.skippedTrashed ??= []).push(skippedItem);
+					continue;
+				}
+				trackExisting(target.id);
+				if (!registered.completed) await attachTaxonomies(target.id);
+				continue;
+			}
 
 			// Check if already exists (idempotency) — locale-aware lookup
-			if (config.skipExisting) {
-				const existing = await contentRepo.findBySlug(collection, slug, item.locale);
+			if (config.skipExisting && !pendingId) {
+				const existing = importSource
+					? await contentRepo.findBySlugIncludingTrashed(collection, slug, item.locale)
+					: await contentRepo.findBySlug(collection, slug, item.locale);
 				if (existing) {
-					// Still track the translation group mapping for later items
-					if (item.translationGroup) {
-						translationGroupMap.set(item.translationGroup, existing.id);
-					}
-					// Menus and comments may reference this post even when we skip it
-					const wpId = Number(item.sourceId);
-					if (Number.isFinite(wpId)) {
-						contentIdMap.set(wpId, existing.id);
-						collectionByWpId.set(wpId, collection);
-					}
 					result.skipped++;
+					if (importSource) {
+						await importSource.registerPreexisting("post", sourceId, existing.id, { collection });
+						(result.skippedPreexisting ??= []).push(skippedItem);
+					} else {
+						trackExisting(existing.id);
+					}
 					continue;
 				}
 			}
@@ -1026,6 +1256,7 @@ export async function importContent(
 				authorId,
 				bylineRepo,
 				bylineCache,
+				importSource,
 			);
 
 			// Resolve translation link: if this item has a translationGroup and
@@ -1046,8 +1277,17 @@ export async function importContent(
 					: undefined;
 			const publishedAt = status === "published" && createdAt ? createdAt : undefined;
 
-			// Create the content item
+			// The registry row comes first, so a run that dies before the item
+			// exists, or before the row is confirmed, is finished by the next run
+			// instead of mistaken for an item the CMS already had.
+			let entryId = pendingId;
+			if (importSource && !entryId) {
+				entryId = ulid();
+				await importSource.register("post", sourceId, entryId, { collection, pending: true });
+			}
+
 			const createResult = await emdash.handleContentCreate(collection, {
+				id: entryId,
 				data,
 				slug,
 				status,
@@ -1074,23 +1314,10 @@ export async function importContent(
 						collectionByWpId.set(wpId, collection);
 					}
 
-					// Attach category/tag/custom-taxonomy assignments
-					if (taxonomyPlan) {
-						try {
-							const attached = await attachPostTaxonomies(
-								emdash.db,
-								collection,
-								createdId,
-								toWxrAssignments(item),
-								taxonomyPlan,
-							);
-							if (attached > 0) {
-								result.taxonomyAssignments = (result.taxonomyAssignments ?? 0) + attached;
-							}
-						} catch (e) {
-							console.warn(`[WP Plugin Import] Taxonomy attach failed for "${slug}":`, e);
-						}
-					}
+					// A post is completed only once its terms are attached, so a
+					// rerun finishes one interrupted in between.
+					await importSource?.confirm("post", sourceId);
+					await attachTaxonomies(createdId);
 				}
 
 				// Track translation group: first item in a group establishes the mapping

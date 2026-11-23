@@ -17,6 +17,7 @@ import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpRewriteUrlsBody } from "#api/schemas.js";
+import { decodeCursor, encodeCursor, InvalidCursorError } from "#db/repositories/types.js";
 import { validateIdentifier } from "#db/validate.js";
 import { normalizeMediaValue } from "#media/normalize.js";
 import type { MediaProvider } from "#media/types.js";
@@ -41,7 +42,20 @@ export interface RewriteUrlsResult {
 	urlsRewritten: number;
 	/** Any errors encountered */
 	errors: Array<{ collection: string; id: string; error: string }>;
+	/** False when rows remain; send `nextCursor` back to continue */
+	done: boolean;
+	nextCursor?: string;
 }
+
+export interface RewriteUrlsPage {
+	/** `null` starts a batched rewrite; a `nextCursor` continues one */
+	cursor?: string | null;
+	/** Rows visited per call */
+	limit?: number;
+}
+
+const DEFAULT_REWRITE_BATCH = 100;
+const MAX_REWRITE_BATCH = 500;
 
 export const prerender = false;
 
@@ -66,14 +80,29 @@ export const POST: APIRoute = async ({ request, locals }) => {
 				byCollection: {},
 				urlsRewritten: 0,
 				errors: [],
+				done: true,
 			});
 		}
 
 		const getProvider = (id: string) => emdash.getMediaProvider(id);
-		const result = await rewriteUrls(emdash.db, body.urlMap, getProvider, body.collections);
+		const page =
+			body.cursor !== undefined || body.limit !== undefined
+				? { cursor: body.cursor, limit: body.limit }
+				: undefined;
+		const result = await rewriteUrls(
+			emdash.db,
+			body.urlMap,
+			getProvider,
+			body.collections,
+			undefined,
+			page,
+		);
 
 		return apiSuccess(result);
 	} catch (error) {
+		if (error instanceof InvalidCursorError) {
+			return apiError("INVALID_CURSOR", "Invalid cursor", 400);
+		}
 		return handleError(error, "Failed to rewrite URLs", "REWRITE_ERROR");
 	}
 };
@@ -84,6 +113,7 @@ export async function rewriteUrls(
 	getProvider: (id: string) => MediaProvider | undefined,
 	collections?: string[],
 	markUsageCollectionStale: typeof markContentMediaUsageCollectionStaleSafely = markContentMediaUsageCollectionStaleSafely,
+	page?: RewriteUrlsPage,
 ): Promise<RewriteUrlsResult> {
 	const { SchemaRegistry } = await import("#schema/registry.js");
 	const registry = new SchemaRegistry(db);
@@ -93,6 +123,7 @@ export async function rewriteUrls(
 		byCollection: {},
 		urlsRewritten: 0,
 		errors: [],
+		done: true,
 	};
 	const staleMarkedCollections = new Set<string>();
 	const staleMarkFailedCollections = new Set<string>();
@@ -116,8 +147,24 @@ export async function rewriteUrls(
 		? allCollections.filter((c) => collections.includes(c.slug))
 		: allCollections;
 
+	const start = page?.cursor ? decodeCursor(page.cursor) : undefined;
+	let startIndex = 0;
+	if (start) {
+		startIndex = targetCollections.findIndex((c) => c.slug === start.orderValue);
+		if (startIndex === -1) startIndex = targetCollections.length;
+	}
+	let remaining = page
+		? Math.min(Math.max(page.limit ?? DEFAULT_REWRITE_BATCH, 1), MAX_REWRITE_BATCH)
+		: Infinity;
+
 	try {
-		for (const collection of targetCollections) {
+		for (const [index, collection] of targetCollections.entries()) {
+			if (index < startIndex) continue;
+			if (remaining <= 0) {
+				result.done = false;
+				result.nextCursor = encodeCursor(collection.slug, "");
+				break;
+			}
 			// Get fields that might contain URLs
 			const fields = await registry.listFields(collection.id);
 			const portableTextFields = fields.filter((f) => f.type === "portableText");
@@ -133,11 +180,24 @@ export async function rewriteUrls(
 			const tableName = `ec_${collection.slug}`;
 
 			try {
-				// Query all rows
-				const rows = await sql<{ id: string; [key: string]: unknown }>`
-				SELECT * FROM ${sql.ref(tableName)}
-				WHERE deleted_at IS NULL
-			`.execute(db);
+				const afterId = index === startIndex && start ? start.id : "";
+				const rows = page
+					? await sql<{ id: string; [key: string]: unknown }>`
+						SELECT * FROM ${sql.ref(tableName)}
+						WHERE deleted_at IS NULL AND id > ${afterId}
+						ORDER BY id
+						LIMIT ${remaining + 1}
+					`.execute(db)
+					: await sql<{ id: string; [key: string]: unknown }>`
+						SELECT * FROM ${sql.ref(tableName)}
+						WHERE deleted_at IS NULL
+					`.execute(db);
+				if (rows.rows.length > remaining) {
+					rows.rows.length = remaining;
+					result.done = false;
+					result.nextCursor = encodeCursor(collection.slug, rows.rows.at(-1)!.id);
+				}
+				remaining -= rows.rows.length;
 
 				for (const row of rows.rows) {
 					let rowUpdated = false;
@@ -241,6 +301,7 @@ export async function rewriteUrls(
 					error: queryError instanceof Error ? queryError.message : "Query failed for collection",
 				});
 			}
+			if (result.nextCursor) break;
 		}
 	} finally {
 		for (const collectionSlug of staleMarkFailedCollections) {

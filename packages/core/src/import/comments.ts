@@ -8,6 +8,7 @@
 import type { Kysely } from "kysely";
 import { ulid } from "ulidx";
 
+import type { ImportSourceRepository } from "../database/repositories/import-source.js";
 import type { Database } from "../database/types.js";
 import { invalidateCommentObjectCache } from "../object-cache/index.js";
 
@@ -44,8 +45,10 @@ export interface CommentsImportResult {
  *
  * Preserves original timestamps and threading. Comments whose post was
  * not imported (no entry in `contentIdMap`) are skipped. Re-running the
- * import is idempotent: a comment with the same post, author email, and
- * timestamp is not created twice.
+ * import is idempotent: with an import source registry a comment is
+ * recognized by its WordPress ID, so one edited or deleted in the CMS is
+ * not created again; without one, a comment with the same post, author
+ * email, timestamp, and body is not created twice.
  *
  * @param comments - Comments from the plugin API (all pages, flat)
  * @param db - Database connection
@@ -55,6 +58,7 @@ export interface CommentsImportResult {
  *   The chunked import passes the map accumulated from earlier pages so a
  *   reply in page N can thread onto a parent imported in page N-1; the
  *   function adds this page's entries to it.
+ * @param importSource - Registry of items imported from this source
  */
 export async function importCommentsFromPlugin(
 	comments: PluginComment[],
@@ -62,6 +66,7 @@ export async function importCommentsFromPlugin(
 	contentIdMap: Map<number, string>,
 	collectionMap: Map<number, string>,
 	rootIds?: Map<number, string>,
+	importSource?: ImportSourceRepository,
 ): Promise<CommentsImportResult> {
 	const result: CommentsImportResult = {
 		imported: 0,
@@ -96,29 +101,54 @@ export async function importCommentsFromPlugin(
 				? new Date().toISOString()
 				: parsed.toISOString();
 
-			// Idempotency: same post + author + timestamp + body = already
-			// imported (body included so same-second comments from one author
-			// don't collide). ponytail: one SELECT per comment — fine at
-			// import scale; batch with WHERE IN for six-figure comment counts.
-			const existing = await db
-				.selectFrom("_emdash_comments")
-				.select("id")
-				.where("content_id", "=", contentId)
-				.where("author_email", "=", comment.author_email)
-				.where("created_at", "=", createdAt)
-				.where("body", "=", comment.body)
-				.executeTakeFirst();
 			const parentId =
 				comment.parent_id !== null ? (rootIdMap.get(comment.parent_id) ?? null) : null;
 
-			if (existing) {
-				commentIdMap.set(comment.id, existing.id);
-				rootIdMap.set(comment.id, parentId ?? existing.id);
-				result.skipped++;
-				continue;
+			let pendingId: string | undefined;
+			if (importSource) {
+				const registered = await importSource.get("comment", String(comment.id));
+				if (registered) {
+					const target = await db
+						.selectFrom("_emdash_comments")
+						.select(["id", "parent_id"])
+						.where("id", "=", registered.targetId)
+						.executeTakeFirst();
+					if (target || !registered.pending) {
+						if (target) {
+							if (registered.pending) {
+								await importSource.confirm("comment", String(comment.id), { completed: true });
+							}
+							commentIdMap.set(comment.id, target.id);
+							rootIdMap.set(comment.id, target.parent_id ?? target.id);
+						}
+						result.skipped++;
+						continue;
+					}
+					pendingId = registered.targetId;
+				}
+			} else {
+				// Same post + author + timestamp + body = already imported (body
+				// included so same-second comments from one author don't collide).
+				const existing = await db
+					.selectFrom("_emdash_comments")
+					.select("id")
+					.where("content_id", "=", contentId)
+					.where("author_email", "=", comment.author_email)
+					.where("created_at", "=", createdAt)
+					.where("body", "=", comment.body)
+					.executeTakeFirst();
+				if (existing) {
+					commentIdMap.set(comment.id, existing.id);
+					rootIdMap.set(comment.id, parentId ?? existing.id);
+					result.skipped++;
+					continue;
+				}
 			}
 
-			const id = ulid();
+			const id = pendingId ?? ulid();
+			if (importSource && !pendingId) {
+				await importSource.register("comment", String(comment.id), id, { pending: true });
+			}
 
 			await db
 				.insertInto("_emdash_comments")
@@ -139,6 +169,7 @@ export async function importCommentsFromPlugin(
 					updated_at: createdAt,
 				})
 				.execute();
+			await importSource?.confirm("comment", String(comment.id), { completed: true });
 
 			commentIdMap.set(comment.id, id);
 			rootIdMap.set(comment.id, parentId ?? id);

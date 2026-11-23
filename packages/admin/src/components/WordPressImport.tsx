@@ -361,9 +361,13 @@ export function WordPressImport() {
 	// of the library, so large media sets don't exceed Worker limits.
 	const mediaMutation = useMutation({
 		mutationFn: (attachments: AttachmentInfo[]) =>
-			importWxrMediaBatched(attachments, (progress) => {
-				setMediaProgress(progress);
-			}),
+			importWxrMediaBatched(
+				attachments,
+				(progress) => {
+					setMediaProgress(progress);
+				},
+				importSource?.type === "wordpress-plugin" ? importSource.url : undefined,
+			),
 		onSuccess: (data) => {
 			setMediaError(null);
 			setMediaProgress(null);

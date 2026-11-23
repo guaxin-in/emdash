@@ -99,9 +99,22 @@ export const wpPrepareBody = z.object({
 export const wpMediaImportBody = z.object({
 	attachments: z.array(z.record(z.string(), z.unknown())),
 	stream: z.boolean().optional(),
+	/** Base URL of the source site; attachments imported from it before are not downloaded again */
+	source: httpUrl.optional(),
+});
+
+export const importSourcesQuery = z.object({
+	source: httpUrl,
+	kind: z.enum(["post", "term", "byline", "media", "menu", "menu_item", "comment"]).optional(),
+	cursor: z.string().min(1).optional(),
+	limit: z.coerce.number().int().min(1).max(500).default(200),
 });
 
 export const wpRewriteUrlsBody = z.object({
 	urlMap: z.record(z.string(), z.string()),
 	collections: z.array(z.string()).optional(),
+	/** Present (`null` to start) to rewrite in batches; continue with the returned `nextCursor` */
+	cursor: z.string().nullable().optional(),
+	/** Rows visited per batch */
+	limit: z.number().int().min(1).max(500).optional(),
 });

@@ -710,6 +710,20 @@ export interface TransferIdentityMapTable {
 	created_at: Generated<string>;
 }
 
+export interface ImportSourceTable {
+	id: string;
+	source: string;
+	kind: string;
+	source_id: string;
+	target_id: string;
+	collection: string | null;
+	source_url: string | null;
+	completed_at: string | null;
+	preexisting: Generated<number>;
+	pending: Generated<number>;
+	created_at: Generated<string>;
+}
+
 export interface TransferStagedFileTable {
 	operation_id: string;
 	path: string;
@@ -823,6 +837,7 @@ export interface Database {
 	_emdash_entry_locks: EntryLockTable;
 	_emdash_transfer_operations: TransferOperationTable;
 	_emdash_transfer_identity_map: TransferIdentityMapTable;
+	_emdash_import_sources: ImportSourceTable;
 	_emdash_transfer_staged_files: TransferStagedFileTable;
 	_emdash_transfer_package_index: TransferPackageIndexTable;
 	_emdash_transfer_media_blobs: TransferMediaBlobTable;

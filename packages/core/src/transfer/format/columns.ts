@@ -499,6 +499,23 @@ const PORTABLE_TABLE_LIST: PortableTableSpec[] = [
 			revision: DERIVED,
 		},
 	},
+	{
+		table: "_emdash_import_sources",
+		kind: "import_source",
+		columns: {
+			id: f("id"),
+			source: f("source"),
+			kind: f("sourceKind"),
+			source_id: f("sourceId"),
+			target_id: f("targetId"),
+			collection: f("collection"),
+			source_url: f("sourceUrl"),
+			completed_at: f("completedAt"),
+			preexisting: f("preexisting", "boolean"),
+			pending: f("pending", "boolean"),
+			created_at: f("createdAt"),
+		},
+	},
 ];
 
 export const PORTABLE_TABLES: readonly PortableTableSpec[] = Object.freeze(PORTABLE_TABLE_LIST);

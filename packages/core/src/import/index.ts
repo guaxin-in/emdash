@@ -26,6 +26,7 @@ export type {
 	NormalizedItem,
 	ImportConfig,
 	ImportResult,
+	ImportSkippedItem,
 	FetchOptions,
 	PostTypeMapping,
 	NavMenuAnalysis,

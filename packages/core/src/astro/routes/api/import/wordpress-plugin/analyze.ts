@@ -27,6 +27,9 @@ export interface WpPluginAnalyzeResponse {
 	error?: { message: string };
 }
 
+/** Tells clients this CMS records import sources, so rerunning an import is safe */
+const IMPORT_SOURCES_VERSION = 4;
+
 export const POST: APIRoute = async ({ request, locals }) => {
 	const { emdash, user } = locals;
 
@@ -67,6 +70,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return apiSuccess({
 			success: true,
 			analysis,
+			importSources: IMPORT_SOURCES_VERSION,
 		});
 	} catch (error) {
 		if (error instanceof SiteChallengeError) {

@@ -3467,6 +3467,7 @@ export class EmDashRuntime {
 	async handleContentCreate(
 		collection: string,
 		body: {
+			id?: string;
 			data: Record<string, unknown>;
 			seo?: ContentWriteInput["seo"];
 			slug?: string | null;

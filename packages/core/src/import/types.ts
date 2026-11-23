@@ -368,6 +368,20 @@ export interface ImportResult {
 	comments?: { imported: number; skipped: number };
 	/** Site settings applied from the source (plugin import) */
 	siteSettings?: string[];
+	/** Items imported by an earlier run and deleted in the CMS since, so not recreated */
+	skippedTrashed?: ImportSkippedItem[];
+	/** Items left untouched because the CMS had them before the import (same slug or menu name) */
+	skippedPreexisting?: ImportSkippedItem[];
+}
+
+/** A source item the import skipped on purpose */
+export interface ImportSkippedItem {
+	kind: "post" | "menu";
+	/** ID in the source site */
+	sourceId: string;
+	title: string;
+	collection?: string;
+	slug?: string;
 }
 
 // =============================================================================

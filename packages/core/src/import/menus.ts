@@ -8,6 +8,10 @@ import type { Kysely } from "kysely";
 import { ulid } from "ulidx";
 
 import type { WxrNavMenu, WxrNavMenuItem } from "../cli/wxr/parser.js";
+import type {
+	ImportSourceRecord,
+	ImportSourceRepository,
+} from "../database/repositories/import-source.js";
 import type { Database } from "../database/types.js";
 import type { MenuItemType } from "../menus/types.js";
 import { invalidateMenuObjectCache } from "../object-cache/index.js";
@@ -24,6 +28,16 @@ export interface MenuImportResult {
 	menuIdMap: Map<string, string>;
 	/** Errors encountered during import */
 	errors: Array<{ menu: string; error: string }>;
+	/** Menus left untouched because one with the same name existed before the import */
+	preexisting?: ImportedMenuRef[];
+	/** Menus imported earlier and deleted in the CMS since, so not recreated */
+	deleted?: ImportedMenuRef[];
+}
+
+export interface ImportedMenuRef {
+	sourceId: string;
+	name: string;
+	label: string;
 }
 
 /**
@@ -115,15 +129,23 @@ export async function importMenusFromWxr(
 /**
  * Import navigation menus from Plugin API
  *
+ * Without an import source registry, a menu whose name already exists is
+ * skipped entirely. With one, a menu imported by an earlier run that did
+ * not finish gets only its missing items (recognized by WordPress item ID),
+ * a finished menu is not touched, and a menu with the same name that the
+ * registry does not know is left alone and reported in `preexisting`.
+ *
  * @param menus - Menus from plugin API
  * @param db - Database connection
  * @param contentIdMap - Map from WP post ID to EmDash content ID
+ * @param importSource - Registry of items imported from this source
  * @returns Import result with counts and ID mapping
  */
 export async function importMenusFromPlugin(
 	menus: PluginMenu[],
 	db: Kysely<Database>,
 	contentIdMap: Map<number, string>,
+	importSource?: ImportSourceRepository,
 ): Promise<MenuImportResult> {
 	const result: MenuImportResult = {
 		menusCreated: 0,
@@ -134,35 +156,73 @@ export async function importMenusFromPlugin(
 
 	for (const menu of menus) {
 		try {
-			// Check if menu already exists
-			const existing = await db
-				.selectFrom("_emdash_menus")
-				.select("id")
-				.where("name", "=", menu.name)
-				.executeTakeFirst();
-
-			if (existing) {
-				result.menuIdMap.set(menu.name, existing.id);
+			const sourceId = String(menu.id);
+			const ref: ImportedMenuRef = { sourceId, name: menu.name, label: menu.label };
+			const registered = await importSource?.get("menu", sourceId);
+			if (registered?.preexisting) {
+				const target = await db
+					.selectFrom("_emdash_menus")
+					.select("id")
+					.where("id", "=", registered.targetId)
+					.executeTakeFirst();
+				if (target) result.menuIdMap.set(menu.name, target.id);
+				(result.preexisting ??= []).push(ref);
 				continue;
 			}
+			if (registered) {
+				const target = await db
+					.selectFrom("_emdash_menus")
+					.select("id")
+					.where("id", "=", registered.targetId)
+					.executeTakeFirst();
+				if (!target && !registered.pending) {
+					(result.deleted ??= []).push(ref);
+					continue;
+				}
+				if (!target) {
+					await insertMenu(db, registered.targetId, menu);
+					result.menusCreated++;
+				}
+				if (registered.pending) await importSource?.confirm("menu", sourceId);
+				result.menuIdMap.set(menu.name, registered.targetId);
+				if (registered.completed) continue;
+			}
 
-			// Create the menu
-			const menuId = ulid();
-			await db
-				.insertInto("_emdash_menus")
-				.values({
-					id: menuId,
-					name: menu.name,
-					label: menu.label,
-				})
-				.execute();
+			let menuId = registered?.targetId;
+			if (!menuId) {
+				const existing = await db
+					.selectFrom("_emdash_menus")
+					.select("id")
+					.where("name", "=", menu.name)
+					.executeTakeFirst();
 
-			result.menusCreated++;
-			result.menuIdMap.set(menu.name, menuId);
+				if (existing) {
+					result.menuIdMap.set(menu.name, existing.id);
+					if (importSource) {
+						await importSource.registerPreexisting("menu", sourceId, existing.id);
+						(result.preexisting ??= []).push(ref);
+					}
+					continue;
+				}
 
-			// Import menu items
-			const itemsCreated = await importPluginMenuItems(menu.items, menuId, db, contentIdMap);
+				menuId = ulid();
+				await importSource?.register("menu", sourceId, menuId, { pending: true });
+				await insertMenu(db, menuId, menu);
+				await importSource?.confirm("menu", sourceId);
+
+				result.menusCreated++;
+				result.menuIdMap.set(menu.name, menuId);
+			}
+
+			const itemsCreated = await importPluginMenuItems(
+				menu.items,
+				menuId,
+				db,
+				contentIdMap,
+				importSource,
+			);
 			result.itemsCreated += itemsCreated;
+			await importSource?.markCompleted("menu", sourceId);
 		} catch (error) {
 			result.errors.push({
 				menu: menu.name,
@@ -171,7 +231,7 @@ export async function importMenusFromPlugin(
 		}
 	}
 
-	if (result.menusCreated > 0) invalidateMenuObjectCache();
+	if (result.menusCreated > 0 || result.itemsCreated > 0) invalidateMenuObjectCache();
 	return result;
 }
 
@@ -238,32 +298,71 @@ async function importWxrMenuItems(
 	return count;
 }
 
+async function insertMenu(
+	db: Kysely<Database>,
+	id: string,
+	menu: { name: string; label: string },
+): Promise<void> {
+	await db.insertInto("_emdash_menus").values({ id, name: menu.name, label: menu.label }).execute();
+}
+
 /**
- * Import menu items from Plugin API format
+ * Import menu items from Plugin API format. With an import source registry,
+ * items registered by an earlier run are not created again.
  */
 async function importPluginMenuItems(
 	items: PluginMenuItem[],
 	menuId: string,
 	db: Kysely<Database>,
 	contentIdMap: Map<number, string>,
+	importSource?: ImportSourceRepository,
 ): Promise<number> {
+	const registered = importSource
+		? await importSource.list("menu_item")
+		: new Map<string, ImportSourceRecord>();
 	const itemIdMap = new Map<number, string>();
-	let count = 0;
+	for (const item of items) {
+		const existing = registered.get(String(item.id));
+		if (existing) itemIdMap.set(item.id, existing.targetId);
+	}
 
+	const orphans: PluginMenuItem[] = [];
+	let count = 0;
 	const sortedItems = items.toSorted((a, b) => a.sort_order - b.sort_order);
 
 	for (const item of sortedItems) {
-		const itemId = ulid();
+		const record = registered.get(String(item.id));
+		if (record && !record.pending) continue;
+		if (record) {
+			const target = await db
+				.selectFrom("_emdash_menu_items")
+				.select("id")
+				.where("id", "=", record.targetId)
+				.executeTakeFirst();
+			if (target) {
+				await importSource?.confirm("menu_item", String(item.id), { completed: true });
+				continue;
+			}
+		}
+
+		// Registered before it is created, so a run that dies in between
+		// finishes the same item instead of adding a second one.
+		const itemId = record?.targetId ?? ulid();
+		if (!record) {
+			await importSource?.register("menu_item", String(item.id), itemId, { pending: true });
+		}
 		itemIdMap.set(item.id, itemId);
 
 		const { type, collection, referenceId, customUrl } = mapPluginMenuItem(item, contentIdMap);
+		const parentId = item.parent_id ? (itemIdMap.get(item.parent_id) ?? null) : null;
+		if (item.parent_id && !parentId) orphans.push(item);
 
 		await db
 			.insertInto("_emdash_menu_items")
 			.values({
 				id: itemId,
 				menu_id: menuId,
-				parent_id: null,
+				parent_id: parentId,
 				sort_order: item.sort_order,
 				type,
 				reference_collection: collection,
@@ -275,23 +374,20 @@ async function importPluginMenuItems(
 				css_classes: item.classes || null,
 			})
 			.execute();
-
+		await importSource?.confirm("menu_item", String(item.id), { completed: true });
 		count++;
 	}
 
-	// Second pass: update parent IDs
-	for (const item of sortedItems) {
-		if (item.parent_id) {
-			const itemId = itemIdMap.get(item.id);
-			const parentId = itemIdMap.get(item.parent_id);
-
-			if (itemId && parentId) {
-				await db
-					.updateTable("_emdash_menu_items")
-					.set({ parent_id: parentId })
-					.where("id", "=", itemId)
-					.execute();
-			}
+	// Parents listed after their children
+	for (const item of orphans) {
+		const itemId = itemIdMap.get(item.id);
+		const parentId = item.parent_id ? itemIdMap.get(item.parent_id) : undefined;
+		if (itemId && parentId) {
+			await db
+				.updateTable("_emdash_menu_items")
+				.set({ parent_id: parentId })
+				.where("id", "=", itemId)
+				.execute();
 		}
 	}
 

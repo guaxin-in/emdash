@@ -1,5 +1,6 @@
 const REGEX_SPECIAL_CHARS = /[.*+?^${}()|[\]\\]/g;
 const WORDPRESS_IMAGE_SIZE_SUFFIX = /-\d+x\d+(?=\.[^./?#]+$)/;
+const WORDPRESS_ORIGINAL_SUFFIX = /-(?:scaled|rotated)(?=\.[^./?#]+$)/;
 const BASE_URL_EXTENSION = /^(.+)(\.[^./?#]+)$/;
 const QUERY_BEFORE_FRAGMENT = /^[^#]*\?/;
 /** What may follow a URL in a string field: its end, a quote, a tag, or the punctuation of prose. */
@@ -30,14 +31,25 @@ export function carriesQuery(url: string): boolean {
 
 /**
  * Build a map of base URLs to new URLs for flexible matching. A key that
- * carries a query has no base entry (see `carriesQuery`).
+ * carries a query has no base entry (see `carriesQuery`). A WordPress 5.3+
+ * `name-scaled.ext` or `name-rotated.ext` original also answers for
+ * `name.ext`, the name its size copies are derived from, unless another
+ * attachment owns that name.
  */
 export function buildBaseUrlMap(urlMap: Record<string, string>): Map<string, string> {
 	const baseMap = new Map<string, string>();
+	const originalNameMap = new Map<string, string>();
 	for (const [oldUrl, newUrl] of Object.entries(urlMap)) {
 		if (carriesQuery(oldUrl)) continue;
 		const baseUrl = getBaseUrl(oldUrl);
 		baseMap.set(baseUrl, newUrl);
+		const originalName = baseUrl.replace(WORDPRESS_ORIGINAL_SUFFIX, "");
+		if (originalName !== baseUrl && !originalNameMap.has(originalName)) {
+			originalNameMap.set(originalName, newUrl);
+		}
+	}
+	for (const [originalName, newUrl] of originalNameMap) {
+		if (!baseMap.has(originalName)) baseMap.set(originalName, newUrl);
 	}
 	return baseMap;
 }

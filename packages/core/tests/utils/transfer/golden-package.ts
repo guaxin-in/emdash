@@ -120,6 +120,8 @@ export const GOLDEN_IDS = {
 
 	reactionOne: fixtureId(290),
 	reactionTwo: fixtureId(291),
+
+	helloImportSource: fixtureId(300),
 } as const;
 
 const ids = GOLDEN_IDS;
@@ -1052,6 +1054,20 @@ export function goldenRecords(
 		commentId: ids.rootComment,
 		reaction: "like",
 		createdAt: T2,
+	});
+
+	add({
+		kind: "import_source",
+		id: ids.helloImportSource,
+		source: "https://wp.example.com",
+		sourceKind: "post",
+		sourceId: "1",
+		targetId: ids.hello,
+		collection: "posts",
+		completedAt: T1,
+		preexisting: false,
+		pending: false,
+		createdAt: T1,
 	});
 
 	add({ kind: "setting", id: "site:title", value: "Golden Site" });

@@ -33,6 +33,7 @@ const RECORD_KIND_LABELS: Record<string, MessageDescriptor> = {
 	redirect: msg`Redirects`,
 	comment: msg`Comments`,
 	comment_reaction: msg`Comment reactions`,
+	import_source: msg`Import sources`,
 	setting: msg`Site settings`,
 };
 
@@ -91,6 +92,7 @@ const TABLE_LABELS: Record<string, MessageDescriptor> = {
 	_emdash_widgets: msg`Widgets`,
 	_emdash_menu_items: msg`Menu items`,
 	_emdash_sections: msg`Sections`,
+	_emdash_import_sources: msg`Import sources`,
 };
 
 export function domainBlockerLabel(i18n: I18n, blocker: PortableDomainBlocker): string {

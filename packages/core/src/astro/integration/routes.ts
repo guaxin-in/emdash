@@ -386,6 +386,11 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/import/wordpress/rewrite-urls.ts"),
 	});
 
+	injectRoute({
+		pattern: "/_emdash/api/import/sources",
+		entrypoint: resolveRoute("api/import/sources.ts"),
+	});
+
 	// WordPress Plugin (EmDash Exporter) direct import routes
 	injectRoute({
 		pattern: "/_emdash/api/import/wordpress-plugin/analyze",

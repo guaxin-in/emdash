@@ -568,6 +568,7 @@ export type {
 	NormalizedItem,
 	ImportConfig,
 	ImportResult,
+	ImportSkippedItem,
 	FetchOptions,
 	PostTypeMapping,
 } from "./import/index.js";

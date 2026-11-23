@@ -1266,6 +1266,8 @@ export async function handleContentCreate(
 	db: Kysely<Database>,
 	collection: string,
 	body: {
+		/** Id for the new item; a generated one when omitted. */
+		id?: string;
 		data: Record<string, unknown>;
 		slug?: string | null;
 		status?: string;
@@ -1378,6 +1380,7 @@ export async function handleContentCreate(
 			}
 
 			const created = await repo.create({
+				id: body.id,
 				type: collection,
 				slug,
 				data: body.data,

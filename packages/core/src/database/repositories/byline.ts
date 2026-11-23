@@ -71,6 +71,8 @@ type BylineRowWithAvatar = BylineRow & {
 };
 
 export interface CreateBylineInput {
+	/** Id for the new byline; a generated one when omitted. */
+	id?: string;
 	slug: string;
 	displayName: string;
 	bio?: string | null;
@@ -797,7 +799,7 @@ export class BylineRepository {
 	}
 
 	async create(input: CreateBylineInput): Promise<BylineSummary> {
-		const id = ulid();
+		const id = input.id ?? ulid();
 		const now = new Date().toISOString();
 
 		// Validate customFields before opening the transaction so a bad
