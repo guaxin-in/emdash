@@ -148,7 +148,7 @@ export class ImportSourceRepository {
 		kind: ImportSourceKind,
 		sourceId: string,
 		targetId: string,
-		options: { sourceUrl?: string } = {},
+		options: { sourceUrl?: string; collection?: string } = {},
 	): Promise<ImportSourceRecord> {
 		await this.db
 			.insertInto("_emdash_import_sources")
@@ -158,7 +158,7 @@ export class ImportSourceRepository {
 				kind,
 				source_id: sourceId,
 				target_id: targetId,
-				collection: null,
+				collection: options.collection ?? null,
 				source_url: options.sourceUrl ?? null,
 				completed_at: null,
 				pending: 1,

@@ -44,7 +44,12 @@ import type {
 	ImportSkippedItem,
 	NormalizedItem,
 } from "#import/types.js";
-import { resolveImportByline, sanitizeCollectionSlug, sanitizeFieldSlug } from "#import/utils.js";
+import {
+	type ImportAuthor,
+	resolveImportByline,
+	sanitizeCollectionSlug,
+	sanitizeFieldSlug,
+} from "#import/utils.js";
 import {
 	attachPostTaxonomies,
 	loadTaxonomyPlanFromDb,
@@ -56,6 +61,7 @@ import type { EmDashHandlers, EmDashManifest } from "#types";
 import { chunks, SQL_BATCH_SIZE } from "#utils/chunks.js";
 import { slugify } from "#utils/slugify.js";
 
+import { resolveContentCreateLocale } from "../../../../../i18n/config.js";
 import { importMediaWithProgress } from "../wordpress/media.js";
 
 export const prerender = false;
@@ -1013,69 +1019,125 @@ export async function importContent(
 	// seeds this from earlier chunks so groups can span page boundaries.
 	const translationGroupMap = seedTranslationGroups ?? new Map<string, string>();
 
-	for await (const item of items) {
-		console.log("[WP Plugin Import] Processing item:", {
-			sourceId: item.sourceId,
-			title: item.title,
-			postType: item.postType,
-			status: item.status,
-			contentBlocks: Array.isArray(item.content) ? item.content.length : 0,
-			featuredImage: item.featuredImage,
-			locale: item.locale,
-			translationGroup: item.translationGroup,
-		});
+	let bylineTurn: Promise<unknown> = Promise.resolve();
+	const bylineFor = (author: ImportAuthor): Promise<string | undefined> => {
+		const turn = bylineTurn.then(() =>
+			resolveImportByline(author, bylineRepo, bylineCache, importSource),
+		);
+		bylineTurn = turn.catch(() => undefined);
+		return turn;
+	};
 
-		const mapping = config.postTypeMappings[item.postType];
+	const mappedAuthorId = (item: NormalizedItem): string | undefined => {
+		if (!config.authorMappings || !item.author) return undefined;
+		return config.authorMappings[item.author] ?? undefined;
+	};
 
-		// Unmapped or disabled post types are not part of the import.
-		if (!mapping || !mapping.enabled) {
-			continue;
-		}
+	const authorOf = (item: NormalizedItem): ImportAuthor => ({
+		login: item.author,
+		name: item.authorName,
+		slug: item.authorSlug,
+		userId: mappedAuthorId(item),
+	});
 
-		const collection = sanitizeCollectionSlug(mapping.collection);
+	const work: Array<{ item: NormalizedItem; collection: string; slug: string }> = [];
 
-		// Check if collection exists in manifest
-		if (!manifest?.collections[collection]) {
-			result.errors.push({
-				title: item.title || "Untitled",
-				error: `Collection "${collection}" does not exist`,
+	try {
+		for await (const item of items) {
+			console.log("[WP Plugin Import] Processing item:", {
+				sourceId: item.sourceId,
+				title: item.title,
+				postType: item.postType,
+				status: item.status,
+				contentBlocks: Array.isArray(item.content) ? item.content.length : 0,
+				featuredImage: item.featuredImage,
+				locale: item.locale,
+				translationGroup: item.translationGroup,
 			});
-			continue;
-		}
 
-		try {
-			// Ensure required fields exist in the collection schema. Checked
-			// per field and item (not once per collection): whether a field
-			// is needed depends on the item — the first post may have no SEO
-			// override while a later one does.
-			for (const field of IMPORT_FIELDS) {
-				if (config.importSeo === false && SEO_FIELD_SLUGS.has(field.slug)) continue;
-				const ensureKey = `${collection}:${field.slug}`;
-				if (ensuredFields.has(ensureKey) || !field.check(item)) continue;
-				ensuredFields.add(ensureKey);
-				const existingField = await schemaRegistry.getField(collection, field.slug);
-				if (!existingField) {
-					console.log(
-						`[WP Plugin Import] Creating missing field "${field.slug}" in collection "${collection}"`,
-					);
-					try {
-						await schemaRegistry.createField(collection, {
-							slug: field.slug,
-							label: field.label,
-							type: field.type,
-							required: false,
-						});
-						fieldTypesByCollection.get(collection)?.set(field.slug, field.type);
-					} catch (e) {
-						// Field might already exist from concurrent creation
-						console.log(
-							`[WP Plugin Import] Field "${field.slug}" creation skipped:`,
-							e instanceof Error ? e.message : e,
-						);
-					}
-				}
+			const mapping = config.postTypeMappings[item.postType];
+
+			// Unmapped or disabled post types are not part of the import.
+			if (!mapping || !mapping.enabled) {
+				continue;
 			}
 
+			const collection = sanitizeCollectionSlug(mapping.collection);
+
+			// Check if collection exists in manifest
+			if (!manifest?.collections[collection]) {
+				result.errors.push({
+					title: item.title || "Untitled",
+					error: `Collection "${collection}" does not exist`,
+				});
+				continue;
+			}
+
+			try {
+				// Ensure required fields exist in the collection schema. Checked
+				// per field and item (not once per collection): whether a field
+				// is needed depends on the item — the first post may have no SEO
+				// override while a later one does. Done for each window of posts
+				// before any of them is written, so posts written at the same time
+				// never create the same field.
+				for (const field of IMPORT_FIELDS) {
+					if (config.importSeo === false && SEO_FIELD_SLUGS.has(field.slug)) continue;
+					const ensureKey = `${collection}:${field.slug}`;
+					if (ensuredFields.has(ensureKey) || !field.check(item)) continue;
+					ensuredFields.add(ensureKey);
+					const existingField = await schemaRegistry.getField(collection, field.slug);
+					if (!existingField) {
+						console.log(
+							`[WP Plugin Import] Creating missing field "${field.slug}" in collection "${collection}"`,
+						);
+						try {
+							await schemaRegistry.createField(collection, {
+								slug: field.slug,
+								label: field.label,
+								type: field.type,
+								required: false,
+							});
+							fieldTypesByCollection.get(collection)?.set(field.slug, field.type);
+						} catch (e) {
+							// Field might already exist from concurrent creation
+							console.log(
+								`[WP Plugin Import] Field "${field.slug}" creation skipped:`,
+								e instanceof Error ? e.message : e,
+							);
+						}
+					}
+				}
+			} catch (error) {
+				console.error(`Import error for "${item.title || "Untitled"}":`, error);
+				result.errors.push({
+					title: item.title || "Untitled",
+					error: error instanceof Error && error.message ? error.message : "Failed to import item",
+				});
+				continue;
+			}
+
+			work.push({
+				item,
+				collection,
+				slug: item.slug || slugify(item.title || `post-${item.sourceId}`),
+			});
+			// oxlint-disable-next-line no-await-in-loop -- one window of posts at a time keeps memory bounded
+			if (work.length === CONTENT_CHUNK_SIZE) await importWindow(work.splice(0));
+		}
+	} finally {
+		await importWindow(work.splice(0));
+	}
+
+	async function importItem({
+		item,
+		collection,
+		slug,
+	}: {
+		item: NormalizedItem;
+		collection: string;
+		slug: string;
+	}): Promise<void> {
+		try {
 			// Load the collection's field types once, so custom meta / ACF
 			// values can land in matching schema fields (created by the
 			// prepare step or already present).
@@ -1091,8 +1153,6 @@ export async function importContent(
 				fieldTypesByCollection.set(collection, fieldTypes);
 			}
 
-			// Generate slug from item slug or title
-			const slug = item.slug || slugify(item.title || `post-${item.sourceId}`);
 			const sourceId = String(item.sourceId);
 			const skippedItem: ImportSkippedItem = {
 				kind: "post",
@@ -1135,38 +1195,76 @@ export async function importContent(
 				}
 			};
 
+			const scheduleIfFuture = async (entryId: string, createdAt: string | undefined) => {
+				if (item.status !== "future" || !createdAt || Date.parse(createdAt) <= Date.now()) return;
+				const scheduled = await emdash.handleContentSchedule(collection, entryId, createdAt);
+				if (!scheduled.success) {
+					result.errors.push({
+						title: item.title || "Untitled",
+						error: `Imported as draft but failed to schedule: ${scheduled.error?.message ?? "Unknown error"}`,
+					});
+				}
+			};
+
+			// Preserve original dates from the source
+			const itemDateTime = item.date?.getTime();
+			const createdAt =
+				itemDateTime !== undefined && !Number.isNaN(itemDateTime)
+					? item.date.toISOString()
+					: undefined;
+
+			const settleRegistered = async (record: ImportSourceRecord): Promise<void> => {
+				result.skipped++;
+				if (record.preexisting) {
+					(result.skippedPreexisting ??= []).push(skippedItem);
+					return;
+				}
+				const target = await contentRepo.findByIdIncludingTrashed(collection, record.targetId);
+				if (!target || target.deletedAt) {
+					(result.skippedTrashed ??= []).push(skippedItem);
+					return;
+				}
+				trackExisting(target.id);
+				if (!record.completed) await attachTaxonomies(target.id);
+			};
+
 			const registered = await importSource?.get("post", sourceId);
 			if (registered?.preexisting) {
-				result.skipped++;
-				(result.skippedPreexisting ??= []).push(skippedItem);
-				continue;
+				await settleRegistered(registered);
+				return;
 			}
 			let pendingId: string | undefined;
 			if (registered?.pending) {
 				const target = await contentRepo.findByIdIncludingTrashed(collection, registered.targetId);
 				if (target) {
+					// A run that died after creating the row may have left the
+					// bylines and the schedule unwritten; both writes replace.
+					if (!target.deletedAt) {
+						const bylineId = await bylineFor(authorOf(item));
+						if (bylineId) {
+							await bylineRepo.setContentBylines(collection, target.id, [{ bylineId }]);
+						}
+						await scheduleIfFuture(target.id, createdAt);
+					}
 					await importSource?.confirm("post", sourceId);
 				} else {
 					pendingId = registered.targetId;
 				}
 			}
 			if (registered && !pendingId) {
-				const target = await contentRepo.findByIdIncludingTrashed(collection, registered.targetId);
-				result.skipped++;
-				if (!target || target.deletedAt) {
-					(result.skippedTrashed ??= []).push(skippedItem);
-					continue;
-				}
-				trackExisting(target.id);
-				if (!registered.completed) await attachTaxonomies(target.id);
-				continue;
+				await settleRegistered(registered);
+				return;
 			}
 
 			// Check if already exists (idempotency) — locale-aware lookup
 			if (config.skipExisting && !pendingId) {
 				const existing = importSource
-					? await contentRepo.findBySlugIncludingTrashed(collection, slug, item.locale)
-					: await contentRepo.findBySlug(collection, slug, item.locale);
+					? await contentRepo.findBySlugIncludingTrashed(
+							collection,
+							slug,
+							storedLocale(item.locale),
+						)
+					: await contentRepo.findBySlug(collection, slug, storedLocale(item.locale));
 				if (existing) {
 					result.skipped++;
 					if (importSource) {
@@ -1175,7 +1273,7 @@ export async function importContent(
 					} else {
 						trackExisting(existing.id);
 					}
-					continue;
+					return;
 				}
 			}
 
@@ -1241,21 +1339,8 @@ export async function importContent(
 				}
 			}
 
-			// Resolve author ID from mappings
-			let authorId: string | undefined;
-			if (config.authorMappings && item.author) {
-				const mappedUserId = config.authorMappings[item.author];
-				if (mappedUserId !== undefined && mappedUserId !== null) {
-					authorId = mappedUserId;
-				}
-			}
-
-			const bylineId = await resolveImportByline(
-				{ login: item.author, name: item.authorName, slug: item.authorSlug, userId: authorId },
-				bylineRepo,
-				bylineCache,
-				importSource,
-			);
+			const authorId = mappedAuthorId(item);
+			const bylineId = await bylineFor(authorOf(item));
 
 			// Resolve translation link: if this item has a translationGroup and
 			// we've already imported another item in the same group, link them.
@@ -1267,21 +1352,28 @@ export async function importContent(
 				}
 			}
 
-			// Preserve original dates from the source
-			const itemDateTime = item.date?.getTime();
-			const createdAt =
-				itemDateTime !== undefined && !Number.isNaN(itemDateTime)
-					? item.date.toISOString()
-					: undefined;
 			const publishedAt = status === "published" && createdAt ? createdAt : undefined;
 
 			// The registry row comes first, so a run that dies before the item
 			// exists, or before the row is confirmed, is finished by the next run
-			// instead of mistaken for an item the CMS already had.
+			// instead of mistaken for an item the CMS already had. Claiming keeps
+			// a row another run wrote in the meantime instead of replacing it.
 			let entryId = pendingId;
 			if (importSource && !entryId) {
-				entryId = ulid();
-				await importSource.register("post", sourceId, entryId, { collection, pending: true });
+				const ownId = ulid();
+				const claimed = await importSource.claim("post", sourceId, ownId, { collection });
+				if (claimed.targetId !== ownId) {
+					// Another run registered the item after our lookup. A pending row
+					// is still being written there, and a later run finishes it if
+					// that run dies; its id isn't a post yet, so nothing links to it.
+					if (claimed.pending) {
+						result.skipped++;
+					} else {
+						await settleRegistered(claimed);
+					}
+					return;
+				}
+				entryId = ownId;
 			}
 
 			const createResult = await emdash.handleContentCreate(collection, {
@@ -1323,20 +1415,7 @@ export async function importContent(
 					translationGroupMap.set(item.translationGroup, createdId);
 				}
 
-				if (
-					createdId &&
-					item.status === "future" &&
-					createdAt &&
-					Date.parse(createdAt) > Date.now()
-				) {
-					const scheduled = await emdash.handleContentSchedule(collection, createdId, createdAt);
-					if (!scheduled.success) {
-						result.errors.push({
-							title: item.title || "Untitled",
-							error: `Imported as draft but failed to schedule: ${scheduled.error?.message ?? "Unknown error"}`,
-						});
-					}
-				}
+				if (createdId) await scheduleIfFuture(createdId, createdAt);
 			} else {
 				result.errors.push({
 					title: item.title || "Untitled",
@@ -1355,12 +1434,77 @@ export async function importContent(
 		}
 	}
 
+	// Posts that share a translation group or a slug go in the same queue, in
+	// source order: the second of each pair depends on what the first wrote.
+	async function importWindow(window: typeof work): Promise<void> {
+		await eachQueue(
+			inQueues(window, ({ item, collection, slug }) => [
+				`slug:${collection}:${slug}:${storedLocale(item.locale)}`,
+				...(item.translationGroup ? [`group:${item.translationGroup}`] : []),
+			]),
+			POSTS_AT_ONCE,
+			importItem,
+		);
+	}
+
 	if (taxonomyPlan && taxonomyPlan.missingTaxonomies.length > 0) {
 		result.missingTaxonomies = taxonomyPlan.missingTaxonomies;
 	}
 
 	result.success = result.errors.length === 0;
 	return { result, contentIdMap, collectionByWpId };
+}
+
+function storedLocale(locale: string | undefined): string {
+	try {
+		return resolveContentCreateLocale(locale);
+	} catch {
+		return locale ?? "";
+	}
+}
+
+/** A Worker request opens at most six connections to D1 at the same time. */
+const POSTS_AT_ONCE = 6;
+
+function inQueues<T>(entries: T[], keysOf: (entry: T) => string[]): T[][] {
+	const parent = entries.map((_, index) => index);
+	const root = (index: number): number => {
+		let current = index;
+		while (parent[current] !== current) current = parent[current]!;
+		parent[index] = current;
+		return current;
+	};
+	const firstWithKey = new Map<string, number>();
+	entries.forEach((entry, index) => {
+		for (const key of keysOf(entry)) {
+			const first = firstWithKey.get(key);
+			if (first === undefined) firstWithKey.set(key, index);
+			else parent[root(index)] = root(first);
+		}
+	});
+	const queues = new Map<number, T[]>();
+	entries.forEach((entry, index) => {
+		const queue = queues.get(root(index));
+		if (queue) queue.push(entry);
+		else queues.set(root(index), [entry]);
+	});
+	return [...queues.values()];
+}
+
+async function eachQueue<T>(
+	queues: T[][],
+	limit: number,
+	run: (entry: T) => Promise<void>,
+): Promise<void> {
+	let next = 0;
+	const lane = async () => {
+		while (next < queues.length) {
+			const queue = queues[next++]!;
+			// oxlint-disable-next-line no-await-in-loop -- a queue's entries depend on each other
+			for (const entry of queue) await run(entry);
+		}
+	};
+	await Promise.all(Array.from({ length: Math.min(limit, queues.length) }, lane));
 }
 
 function mapStatus(wpStatus: string | undefined): string {

@@ -115,7 +115,11 @@ describe("GET /_emdash/api/import/sources", () => {
 
 		const items = await listAll(`source=${encodeURIComponent(`${SOURCE}/`)}&kind=post`);
 
-		expect(items.map((item) => [item.sourceId, item.collection, item.target])).toEqual([
+		expect(
+			items
+				.map((item) => [item.sourceId, item.collection, item.target])
+				.toSorted(([a], [b]) => String(a).localeCompare(String(b))),
+		).toEqual([
 			["1", "post", "present"],
 			["2", "post", "trashed"],
 			["3", "post", "missing"],

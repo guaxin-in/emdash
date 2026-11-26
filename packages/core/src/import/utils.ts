@@ -619,21 +619,27 @@ export async function resolveImportByline(
 		return existingForUser.id;
 	}
 
-	// Registered before it is created, so a run that dies in between is
-	// finished with the same byline instead of a second one.
-	const bylineId = registered?.pending ? registered.targetId : ulid();
+	// Claimed before it is created, so a run that dies in between is finished
+	// with the same byline, and two runs at once agree on one.
+	let bylineId = registered?.pending ? registered.targetId : ulid();
 	if (importSource && !registered?.pending) {
-		await importSource.register("byline", authorLogin, bylineId, { pending: true });
+		bylineId = (await importSource.claim("byline", authorLogin, bylineId)).targetId;
 	}
-	const identity = bylineIdentity(author);
-	const slug = await ensureUniqueBylineSlug(bylineRepo, identity.slug);
-	await bylineRepo.create({
-		id: bylineId,
-		slug,
-		displayName: identity.displayName,
-		userId: mappedUserId ?? null,
-		isGuest: !mappedUserId,
-	});
+	if (!(await bylineRepo.findById(bylineId))) {
+		const identity = bylineIdentity(author);
+		const slug = await ensureUniqueBylineSlug(bylineRepo, identity.slug);
+		try {
+			await bylineRepo.create({
+				id: bylineId,
+				slug,
+				displayName: identity.displayName,
+				userId: mappedUserId ?? null,
+				isGuest: !mappedUserId,
+			});
+		} catch (error) {
+			if (!(await bylineRepo.findById(bylineId))) throw error;
+		}
+	}
 	await importSource?.confirm("byline", authorLogin, { completed: true });
 	cache.set(cacheKey, bylineId);
 	return bylineId;
