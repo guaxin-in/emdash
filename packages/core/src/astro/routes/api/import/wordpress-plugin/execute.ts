@@ -109,6 +109,8 @@ interface ChunkResponse {
 	result: ImportResult;
 	done: boolean;
 	cursor?: ChunkCursor;
+	totalPages?: number;
+	deferred?: number;
 	chunk?: {
 		idMap?: Record<string, { id: string; collection: string }>;
 		translationGroups?: Record<string, string>;
@@ -424,7 +426,7 @@ async function runContentChunk(
 	// this page links to its sibling imported three chunks ago.
 	const translationGroupMap = new Map(Object.entries(body.translationGroups ?? {}));
 
-	const { result, contentIdMap, collectionByWpId } = await importContent(
+	const { result, contentIdMap, collectionByWpId, deferred } = await importContent(
 		page.items,
 		config,
 		emdash,
@@ -432,6 +434,7 @@ async function runContentChunk(
 		taxonomyPlan,
 		translationGroupMap,
 		importSource,
+		{ deferTranslations: body.parallel === true },
 	);
 	result.errors.unshift(...stepErrors.errors);
 	result.success = result.errors.length === 0;
@@ -455,6 +458,8 @@ async function runContentChunk(
 		result,
 		done: next === undefined,
 		cursor: next,
+		totalPages: page.totalPages,
+		...(deferred > 0 ? { deferred } : {}),
 		chunk: {
 			idMap: serializeIdMap(contentIdMap, collectionByWpId),
 			translationGroups: Object.fromEntries(translationGroupMap),
@@ -979,10 +984,12 @@ export async function importContent(
 	taxonomyPlan: TaxonomyImportPlan | undefined,
 	seedTranslationGroups?: Map<string, string>,
 	importSource?: ImportSourceRepository,
+	options: { deferTranslations?: boolean } = {},
 ): Promise<{
 	result: ImportResult;
 	contentIdMap: Map<number, string>;
 	collectionByWpId: Map<number, string>;
+	deferred: number;
 }> {
 	const result: ImportResult = {
 		success: true,
@@ -1041,6 +1048,7 @@ export async function importContent(
 	});
 
 	const work: Array<{ item: NormalizedItem; collection: string; slug: string }> = [];
+	let deferred = 0;
 
 	try {
 		for await (const item of items) {
@@ -1059,6 +1067,11 @@ export async function importContent(
 
 			// Unmapped or disabled post types are not part of the import.
 			if (!mapping || !mapping.enabled) {
+				continue;
+			}
+
+			if (options.deferTranslations && item.translationGroup) {
+				deferred++;
 				continue;
 			}
 
@@ -1257,7 +1270,7 @@ export async function importContent(
 			}
 
 			// Check if already exists (idempotency) — locale-aware lookup
-			if (config.skipExisting && !pendingId) {
+			if (config.skipExisting) {
 				const existing = importSource
 					? await contentRepo.findBySlugIncludingTrashed(
 							collection,
@@ -1266,13 +1279,26 @@ export async function importContent(
 						)
 					: await contentRepo.findBySlug(collection, slug, storedLocale(item.locale));
 				if (existing) {
-					result.skipped++;
-					if (importSource) {
-						await importSource.registerPreexisting("post", sourceId, existing.id, { collection });
-						(result.skippedPreexisting ??= []).push(skippedItem);
-					} else {
-						trackExisting(existing.id);
+					if (existing.id === pendingId) {
+						result.skipped++;
+						return;
 					}
+					if (!importSource) {
+						result.skipped++;
+						trackExisting(existing.id);
+						return;
+					}
+					if (!pendingId) {
+						await importSource.registerPreexisting("post", sourceId, existing.id, { collection });
+					} else if (
+						!(await importSource.settlePreexisting("post", sourceId, pendingId, existing.id))
+					) {
+						const finished = await importSource.get("post", sourceId);
+						if (finished) await settleRegistered(finished);
+						return;
+					}
+					result.skipped++;
+					(result.skippedPreexisting ??= []).push(skippedItem);
 					return;
 				}
 			}
@@ -1452,7 +1478,7 @@ export async function importContent(
 	}
 
 	result.success = result.errors.length === 0;
-	return { result, contentIdMap, collectionByWpId };
+	return { result, contentIdMap, collectionByWpId, deferred };
 }
 
 function storedLocale(locale: string | undefined): string {

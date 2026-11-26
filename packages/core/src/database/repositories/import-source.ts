@@ -194,6 +194,34 @@ export class ImportSourceRepository {
 	}
 
 	/**
+	 * Turn a pending row that still points at `claimedId`, whose item was never
+	 * written, into a row for an item the CMS already had. Returns false when
+	 * another run already finished the row.
+	 */
+	async settlePreexisting(
+		kind: ImportSourceKind,
+		sourceId: string,
+		claimedId: string,
+		targetId: string,
+	): Promise<boolean> {
+		const result = await this.db
+			.updateTable("_emdash_import_sources")
+			.set({
+				target_id: targetId,
+				pending: 0,
+				preexisting: 1,
+				completed_at: new Date().toISOString(),
+			})
+			.where("source", "=", this.source)
+			.where("kind", "=", kind)
+			.where("source_id", "=", sourceId)
+			.where("pending", "=", 1)
+			.where("target_id", "=", claimedId)
+			.executeTakeFirst();
+		return Number(result.numUpdatedRows ?? 0) > 0;
+	}
+
+	/**
 	 * Record that the CMS already had this item, so later runs leave it alone.
 	 * A row an import already wrote for the item is kept as it is.
 	 */

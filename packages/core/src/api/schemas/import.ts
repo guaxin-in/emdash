@@ -39,6 +39,8 @@ export const wpPluginExecuteBody = z.object({
 	translationGroups: z.record(z.string(), z.string().min(1)).optional(),
 	/** WP comment ID -> EmDash root comment ID, accumulated across comment chunks */
 	commentRoots: z.record(z.string(), z.string().min(1)).optional(),
+	/** Another content page may be importing at the same time: leave translated posts out */
+	parallel: z.boolean().optional(),
 });
 
 export const wxrImportConfig = z.object({
