@@ -1174,23 +1174,30 @@ export async function importContent(
 				collection,
 				slug,
 			};
-			const trackExisting = (existingId: string) => {
-				if (item.translationGroup) {
+			const trackExisting = (
+				existingId: string,
+				inCollection = collection,
+				{ translations = true } = {},
+			) => {
+				if (translations && item.translationGroup) {
 					translationGroupMap.set(item.translationGroup, existingId);
 				}
 				// Menus and comments may reference this post even when we skip it
 				const wpId = Number(item.sourceId);
 				if (Number.isFinite(wpId)) {
 					contentIdMap.set(wpId, existingId);
-					collectionByWpId.set(wpId, collection);
+					collectionByWpId.set(wpId, inCollection);
 				}
 			};
-			const attachTaxonomies = async (entryId: string): Promise<void> => {
+			const attachTaxonomies = async (
+				entryId: string,
+				inCollection = collection,
+			): Promise<void> => {
 				if (!taxonomyPlan) return;
 				try {
 					const attached = await attachPostTaxonomies(
 						emdash.db,
-						collection,
+						inCollection,
 						entryId,
 						toWxrAssignments(item),
 						taxonomyPlan,
@@ -1208,9 +1215,13 @@ export async function importContent(
 				}
 			};
 
-			const scheduleIfFuture = async (entryId: string, createdAt: string | undefined) => {
+			const scheduleIfFuture = async (
+				entryId: string,
+				createdAt: string | undefined,
+				inCollection = collection,
+			) => {
 				if (item.status !== "future" || !createdAt || Date.parse(createdAt) <= Date.now()) return;
-				const scheduled = await emdash.handleContentSchedule(collection, entryId, createdAt);
+				const scheduled = await emdash.handleContentSchedule(inCollection, entryId, createdAt);
 				if (!scheduled.success) {
 					result.errors.push({
 						title: item.title || "Untitled",
@@ -1226,38 +1237,80 @@ export async function importContent(
 					? item.date.toISOString()
 					: undefined;
 
+			const recordedCollection = (record: ImportSourceRecord): string =>
+				record.collection && manifest.collections[record.collection]
+					? record.collection
+					: collection;
+
 			const settleRegistered = async (record: ImportSourceRecord): Promise<void> => {
 				result.skipped++;
+				const inCollection = recordedCollection(record);
+				const target = await contentRepo.findByIdIncludingTrashed(inCollection, record.targetId);
 				if (record.preexisting) {
 					(result.skippedPreexisting ??= []).push(skippedItem);
+					if (target && !target.deletedAt) {
+						trackExisting(target.id, inCollection, { translations: false });
+					}
 					return;
 				}
-				const target = await contentRepo.findByIdIncludingTrashed(collection, record.targetId);
 				if (!target || target.deletedAt) {
 					(result.skippedTrashed ??= []).push(skippedItem);
 					return;
 				}
-				trackExisting(target.id);
-				if (!record.completed) await attachTaxonomies(target.id);
+				trackExisting(target.id, inCollection);
+				if (!record.completed) await attachTaxonomies(target.id, inCollection);
+			};
+
+			const settleChanged = async (): Promise<void> => {
+				const changed = await importSource?.get("post", sourceId);
+				if (!changed) return;
+				if (changed.pending) {
+					result.skipped++;
+					return;
+				}
+				await settleRegistered(changed);
 			};
 
 			const registered = await importSource?.get("post", sourceId);
-			if (registered?.preexisting) {
+			let pendingId: string | undefined;
+			let slugTaken = false;
+			if (registered?.preexisting && importSource && config.skipExisting) {
+				const others = await importSource.findOthersAt("post", registered.targetId, sourceId);
+				const owner = others.find(
+					(other) => !other.preexisting || Number(other.sourceId) < Number(sourceId),
+				);
+				if (owner) {
+					const ownId = ulid();
+					if (
+						!(await importSource.reclaim("post", sourceId, registered.targetId, ownId, {
+							collection,
+						}))
+					) {
+						await settleChanged();
+						return;
+					}
+					pendingId = ownId;
+				}
+			}
+			if (registered?.preexisting && !pendingId) {
 				await settleRegistered(registered);
 				return;
 			}
-			let pendingId: string | undefined;
 			if (registered?.pending) {
-				const target = await contentRepo.findByIdIncludingTrashed(collection, registered.targetId);
+				const inCollection = recordedCollection(registered);
+				const target = await contentRepo.findByIdIncludingTrashed(
+					inCollection,
+					registered.targetId,
+				);
 				if (target) {
 					// A run that died after creating the row may have left the
 					// bylines and the schedule unwritten; both writes replace.
 					if (!target.deletedAt) {
 						const bylineId = await bylineFor(authorOf(item));
 						if (bylineId) {
-							await bylineRepo.setContentBylines(collection, target.id, [{ bylineId }]);
+							await bylineRepo.setContentBylines(inCollection, target.id, [{ bylineId }]);
 						}
-						await scheduleIfFuture(target.id, createdAt);
+						await scheduleIfFuture(target.id, createdAt, inCollection);
 					}
 					await importSource?.confirm("post", sourceId);
 				} else {
@@ -1270,7 +1323,7 @@ export async function importContent(
 			}
 
 			// Check if already exists (idempotency) — locale-aware lookup
-			if (config.skipExisting) {
+			if (config.skipExisting && !slugTaken) {
 				const existing = importSource
 					? await contentRepo.findBySlugIncludingTrashed(
 							collection,
@@ -1288,18 +1341,53 @@ export async function importContent(
 						trackExisting(existing.id);
 						return;
 					}
-					if (!pendingId) {
-						await importSource.registerPreexisting("post", sourceId, existing.id, { collection });
-					} else if (
-						!(await importSource.settlePreexisting("post", sourceId, pendingId, existing.id))
-					) {
-						const finished = await importSource.get("post", sourceId);
-						if (finished) await settleRegistered(finished);
-						return;
+					if ((await importSource.findOthersAt("post", existing.id, sourceId)).length > 0) {
+						slugTaken = true;
+					} else {
+						if (!pendingId) {
+							await importSource.registerPreexisting("post", sourceId, existing.id, { collection });
+						} else if (
+							!(await importSource.settlePreexisting("post", sourceId, pendingId, existing.id))
+						) {
+							await settleChanged();
+							return;
+						}
+						const owner = (await importSource.findOthersAt("post", existing.id, sourceId)).find(
+							(other) => !other.preexisting || Number(other.sourceId) < Number(sourceId),
+						);
+						if (!owner) {
+							result.skipped++;
+							(result.skippedPreexisting ??= []).push(skippedItem);
+							if (!existing.deletedAt) {
+								trackExisting(existing.id, collection, { translations: false });
+							}
+							return;
+						}
+						const ownId = ulid();
+						if (
+							!(await importSource.reclaim("post", sourceId, existing.id, ownId, { collection }))
+						) {
+							await settleChanged();
+							return;
+						}
+						pendingId = ownId;
+						slugTaken = true;
 					}
-					result.skipped++;
-					(result.skippedPreexisting ??= []).push(skippedItem);
-					return;
+				}
+			}
+			let entrySlug = slug;
+			if (slugTaken) {
+				const withId = `${slug}-${item.sourceId}`;
+				entrySlug = withId;
+				for (let next = 2; ; next++) {
+					// oxlint-disable-next-line no-await-in-loop -- each lookup depends on the last
+					const holder = await contentRepo.findBySlugIncludingTrashed(
+						collection,
+						entrySlug,
+						storedLocale(item.locale),
+					);
+					if (!holder || holder.id === pendingId) break;
+					entrySlug = `${withId}-${next}`;
 				}
 			}
 
@@ -1405,7 +1493,7 @@ export async function importContent(
 			const createResult = await emdash.handleContentCreate(collection, {
 				id: entryId,
 				data,
-				slug,
+				slug: entrySlug,
 				status,
 				authorId,
 				bylines: bylineId ? [{ bylineId }] : undefined,

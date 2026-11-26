@@ -126,8 +126,9 @@ export async function importCommentsFromPlugin(
 					}
 					pendingId = registered.targetId;
 				}
-			} else {
-				// Same post + author + timestamp + body = already imported (body
+			}
+			if (!pendingId) {
+				// Same post + author + timestamp + body = already there (body
 				// included so same-second comments from one author don't collide).
 				const existing = await db
 					.selectFrom("_emdash_comments")
@@ -137,7 +138,12 @@ export async function importCommentsFromPlugin(
 					.where("created_at", "=", createdAt)
 					.where("body", "=", comment.body)
 					.executeTakeFirst();
-				if (existing) {
+				const copied =
+					existing &&
+					importSource &&
+					(await importSource.findOthersAt("comment", existing.id, String(comment.id))).length > 0;
+				if (existing && !copied) {
+					await importSource?.registerPreexisting("comment", String(comment.id), existing.id);
 					commentIdMap.set(comment.id, existing.id);
 					rootIdMap.set(comment.id, parentId ?? existing.id);
 					result.skipped++;

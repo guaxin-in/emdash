@@ -169,18 +169,10 @@ describe("WordPress content pages imported at the same time", () => {
 		expect(bylines).toHaveLength(2);
 	});
 
-	it("records a post whose slug another page took first as one that already existed", async () => {
+	it("records a half-written post whose slug the CMS already had as one that already existed", async () => {
 		const emdash = emdashFor(db);
 		const registry = new ImportSourceRepository(db, `${SOURCE}/`);
-		await importContent(
-			[item(1, { slug: "novo-post" })],
-			config,
-			emdash,
-			manifest,
-			undefined,
-			undefined,
-			registry,
-		);
+		await handleContentCreate(db, "post", { data: { title: "Novo post" }, slug: "novo-post" });
 		await registry.claim("post", "2", "01JUNWRITTEN0000000000000", { collection: "post" });
 
 		const first = await importContent(
@@ -214,15 +206,7 @@ describe("WordPress content pages imported at the same time", () => {
 	it("reports a post another run finished while this one looked up its slug as already imported", async () => {
 		const emdash = emdashFor(db);
 		const registry = new ImportSourceRepository(db, `${SOURCE}/`);
-		await importContent(
-			[item(1, { slug: "novo-post" })],
-			config,
-			emdash,
-			manifest,
-			undefined,
-			undefined,
-			registry,
-		);
+		await handleContentCreate(db, "post", { data: { title: "Novo post" }, slug: "novo-post" });
 		const [taken] = await posts(db);
 		await registry.claim("post", "2", "01JCLAIMED00000000000000", { collection: "post" });
 		const settle = registry.settlePreexisting.bind(registry);

@@ -860,7 +860,7 @@ export class ContentRepository {
 		type: string,
 		slug: string,
 		locale?: string,
-	): Promise<ContentItem | null> {
+	): Promise<(ContentItem & { deletedAt: string | null }) | null> {
 		const tableName = getTableName(type);
 
 		const result = locale
@@ -882,7 +882,10 @@ export class ContentRepository {
 			return null;
 		}
 
-		return this.mapRow(type, row);
+		return {
+			...this.mapRow(type, row),
+			deletedAt: typeof row.deleted_at === "string" ? row.deleted_at : null,
+		};
 	}
 
 	/**

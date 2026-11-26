@@ -38,6 +38,8 @@ export interface ImportSourceRow {
 export interface ImportSourceRecord {
 	sourceId: string;
 	targetId: string;
+	/** Collection the item was imported into; null on rows written before it was recorded. */
+	collection: string | null;
 	sourceUrl: string | null;
 	completed: boolean;
 	/** The CMS already had this item before the import; later runs leave it alone. */
@@ -49,6 +51,7 @@ export interface ImportSourceRecord {
 const RECORD_COLUMNS = [
 	"source_id",
 	"target_id",
+	"collection",
 	"source_url",
 	"completed_at",
 	"preexisting",
@@ -221,6 +224,53 @@ export class ImportSourceRepository {
 		return Number(result.numUpdatedRows ?? 0) > 0;
 	}
 
+	async findOthersAt(
+		kind: ImportSourceKind,
+		targetId: string,
+		sourceId: string,
+	): Promise<ImportSourceRecord[]> {
+		const rows = await this.db
+			.selectFrom("_emdash_import_sources")
+			.select(RECORD_COLUMNS)
+			.where("source", "=", this.source)
+			.where("kind", "=", kind)
+			.where("target_id", "=", targetId)
+			.where("source_id", "!=", sourceId)
+			.execute();
+		return rows.map(toRecord);
+	}
+
+	/**
+	 * Turn a row that wrongly says the CMS already had the item, still pointing
+	 * at `wrongId`, into a pending row for a new item `targetId`. Returns false
+	 * when another run already changed the row.
+	 */
+	async reclaim(
+		kind: ImportSourceKind,
+		sourceId: string,
+		wrongId: string,
+		targetId: string,
+		options: { collection?: string } = {},
+	): Promise<boolean> {
+		const result = await this.db
+			.updateTable("_emdash_import_sources")
+			.set({
+				target_id: targetId,
+				collection: options.collection ?? null,
+				preexisting: 0,
+				pending: 1,
+				completed_at: null,
+				created_at: new Date().toISOString(),
+			})
+			.where("source", "=", this.source)
+			.where("kind", "=", kind)
+			.where("source_id", "=", sourceId)
+			.where("preexisting", "=", 1)
+			.where("target_id", "=", wrongId)
+			.executeTakeFirst();
+		return Number(result.numUpdatedRows ?? 0) > 0;
+	}
+
 	/**
 	 * Record that the CMS already had this item, so later runs leave it alone.
 	 * A row an import already wrote for the item is kept as it is.
@@ -326,6 +376,7 @@ export class ImportSourceRepository {
 function toRecord(row: {
 	source_id: string;
 	target_id: string;
+	collection: string | null;
 	source_url: string | null;
 	completed_at: string | null;
 	preexisting: number;
@@ -334,6 +385,7 @@ function toRecord(row: {
 	return {
 		sourceId: row.source_id,
 		targetId: row.target_id,
+		collection: row.collection,
 		sourceUrl: row.source_url,
 		completed: row.completed_at !== null,
 		preexisting: row.preexisting !== 0,

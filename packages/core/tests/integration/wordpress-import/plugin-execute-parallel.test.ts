@@ -170,7 +170,7 @@ describe("WordPress import writes several posts at once", () => {
 		expect(new Set(rows.map((row) => row.translation_group)).size).toBe(1);
 	});
 
-	it("keeps the WordPress slug and skips a second post with the same one, as before", async () => {
+	it("keeps the WordPress slug and gives a second post with the same one its WordPress id", async () => {
 		const { emdash } = slowEmdash(db);
 		const items = [item(1, { slug: "same" }), item(2, { slug: "same" })];
 
@@ -185,9 +185,9 @@ describe("WordPress import writes several posts at once", () => {
 		);
 
 		expect(result.errors).toEqual([]);
-		expect(result.imported).toBe(1);
-		expect(result.skippedPreexisting?.map((skipped) => skipped.sourceId)).toEqual(["2"]);
-		expect((await posts(db)).map((row) => row.slug)).toEqual(["same"]);
+		expect(result.imported).toBe(2);
+		expect(result.skippedPreexisting ?? []).toEqual([]);
+		expect((await posts(db)).map((row) => row.slug).toSorted()).toEqual(["same", "same-2"]);
 	});
 
 	it("creates one post when two runs import the same item at the same time", async () => {
@@ -273,7 +273,7 @@ describe("WordPress import writes several posts at once", () => {
 		);
 
 		expect(result.errors).toEqual([]);
-		expect(result.skippedPreexisting?.map((skipped) => skipped.sourceId)).toEqual(["2"]);
+		expect((await posts(db)).map((row) => row.slug).toSorted()).toEqual(["same", "same-2"]);
 	});
 
 	it("uses the post another run created after claiming it, without a second one", async () => {

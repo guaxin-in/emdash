@@ -546,6 +546,7 @@ describe("WordPress import rerun", () => {
 			expect(await registry.get("post", "1")).toEqual({
 				sourceId: "1",
 				targetId: rows[0]!.id,
+				collection: "post",
 				sourceUrl: null,
 				completed: true,
 				preexisting: true,
@@ -1001,6 +1002,7 @@ describe("WordPress import rerun", () => {
 			expect(await registry.get("menu", "5")).toEqual({
 				sourceId: "5",
 				targetId: "hand-made",
+				collection: null,
 				sourceUrl: null,
 				completed: true,
 				preexisting: true,
