@@ -224,8 +224,120 @@ export function rewritePortableTextUrls(
 	return { changed, urlsRewritten };
 }
 
+interface IndexedEntry {
+	position: number;
+	exact: boolean;
+	key: string;
+	newUrl: string;
+}
+
+interface RewriteIndex {
+	byName: Map<string, IndexedEntry[]>;
+	always: IndexedEntry[];
+	patterns: Map<string, RegExp>;
+}
+
+const QUERY_OR_FRAGMENT = /[?#].*$/;
+const PATH_SEGMENT = /\/([^/"'\s<>]+)/g;
+const SIZE_SUFFIX_AT_END = /-\d+x\d+$/;
+const ORIGINAL_SUFFIX_AT_END = /-(?:scaled|rotated)$/;
+/** Where an address without a scheme may start: not inside another address or word. */
+const ADDRESS_START = "(?<![\\w.:/-])";
+
+const rewriteIndexes = new WeakMap<
+	Record<string, string>,
+	WeakMap<Map<string, string>, RewriteIndex>
+>();
+
+function normalizedName(stem: string): string {
+	let name = stem;
+	try {
+		name = decodeURIComponent(name);
+	} catch {
+		// Keep the raw name when it is not valid percent-encoding.
+	}
+	return name
+		.toLowerCase()
+		.replace(SIZE_SUFFIX_AT_END, "")
+		.replace(ORIGINAL_SUFFIX_AT_END, "")
+		.replace(SIZE_SUFFIX_AT_END, "");
+}
+
+function keyName(url: string): string | undefined {
+	const path = url.replace(QUERY_OR_FRAGMENT, "");
+	const file = path.slice(path.lastIndexOf("/") + 1);
+	const dot = file.lastIndexOf(".");
+	return dot > 0 ? normalizedName(file.slice(0, dot)) : undefined;
+}
+
+function namesInText(text: string): Set<string> {
+	const names = new Set<string>();
+	for (const match of text.matchAll(PATH_SEGMENT)) {
+		const segment = match[1]!;
+		for (let dot = segment.indexOf("."); dot > 0; dot = segment.indexOf(".", dot + 1)) {
+			names.add(normalizedName(segment.slice(0, dot)));
+		}
+	}
+	return names;
+}
+
+function rewriteIndexFor(
+	exactMap: Record<string, string>,
+	baseMap: Map<string, string>,
+): RewriteIndex {
+	let byBase = rewriteIndexes.get(exactMap);
+	if (!byBase) {
+		byBase = new WeakMap();
+		rewriteIndexes.set(exactMap, byBase);
+	}
+	const cached = byBase.get(baseMap);
+	if (cached) return cached;
+	const index: RewriteIndex = { byName: new Map(), always: [], patterns: new Map() };
+	const add = (entry: IndexedEntry) => {
+		const name = keyName(entry.key);
+		if (name === undefined) {
+			index.always.push(entry);
+			return;
+		}
+		const entries = index.byName.get(name);
+		if (entries) entries.push(entry);
+		else index.byName.set(name, [entry]);
+	};
+	let position = 0;
+	for (const [key, newUrl] of Object.entries(exactMap)) {
+		add({ position: position++, exact: true, key, newUrl });
+	}
+	for (const [key, newUrl] of baseMap) {
+		add({ position: position++, exact: false, key, newUrl });
+	}
+	byBase.set(baseMap, index);
+	return index;
+}
+
+function withoutScheme(url: string): boolean {
+	return url.startsWith("/");
+}
+
+function cachedPattern(index: RewriteIndex, entry: IndexedEntry): RegExp {
+	const id = `${entry.exact ? "exact" : "base"} ${entry.key}`;
+	let pattern = index.patterns.get(id);
+	if (!pattern) {
+		const start = withoutScheme(entry.key) ? ADDRESS_START : "";
+		pattern = entry.exact
+			? new RegExp(
+					`${start}${escapeRegExp(entry.key)}${carriesQuery(entry.key) ? URL_END : ""}`,
+					"g",
+				)
+			: buildBaseUrlMatchRegex(entry.key, start);
+		index.patterns.set(id, pattern);
+	}
+	return pattern;
+}
+
 /**
- * Rewrite URLs in a string field using simple string replacement
+ * Rewrite URLs in a string field using simple string replacement. Only the
+ * map entries for a file named in the text are tried, so the cost follows the
+ * text, not the size of the map.
  */
 export function rewriteStringUrls(
 	value: string,
@@ -236,34 +348,41 @@ export function rewriteStringUrls(
 	let changed = false;
 	let urlsRewritten = 0;
 
-	// Try exact matches first. A key that carries a query is replaced only where
-	// the URL ends with it: `?attachment_id=7` is not the start of `?attachment_id=71`.
-	for (const [oldUrl, newUrl] of Object.entries(exactMap)) {
-		if (!newValue.includes(oldUrl)) continue;
-		const replaced = carriesQuery(oldUrl)
-			? newValue.replace(new RegExp(`${escapeRegExp(oldUrl)}${URL_END}`, "g"), () => newUrl)
-			: newValue.split(oldUrl).join(newUrl);
+	const index = rewriteIndexFor(exactMap, baseMap);
+	const candidates = [...index.always];
+	for (const name of namesInText(value)) {
+		candidates.push(...(index.byName.get(name) ?? []));
+	}
+	candidates.sort((a, b) => a.position - b.position);
+
+	// A key that carries a query is replaced only where the URL ends with it:
+	// `?attachment_id=7` is not the start of `?attachment_id=71`.
+	for (const entry of candidates) {
+		if (!entry.exact || !newValue.includes(entry.key)) continue;
+		const replaced =
+			carriesQuery(entry.key) || withoutScheme(entry.key)
+				? newValue.replace(cachedPattern(index, entry), () => entry.newUrl)
+				: newValue.split(entry.key).join(entry.newUrl);
 		if (replaced === newValue) continue;
 		newValue = replaced;
 		changed = true;
 		urlsRewritten++;
 	}
 
-	// For base URL matching in strings, we need to be more careful
-	// Only match if we find a URL that starts with the base
-	for (const [baseUrl, newUrl] of baseMap.entries()) {
-		// Look for the base URL followed by optional query string or end
-		const regex = buildBaseUrlMatchRegex(baseUrl);
-		const matches = newValue.match(regex);
-		if (matches) {
-			for (const match of matches) {
-				// Don't replace if we already have an exact match in the map
-				if (!exactMap[match]) {
-					newValue = newValue.split(match).join(newUrl);
-					changed = true;
-					urlsRewritten++;
-				}
-			}
+	for (const entry of candidates) {
+		if (entry.exact) continue;
+		const matches = newValue.match(cachedPattern(index, entry));
+		if (!matches) continue;
+		for (const match of matches) {
+			if (exactMap[match]) continue;
+			newValue = withoutScheme(entry.key)
+				? newValue.replace(
+						new RegExp(`${ADDRESS_START}${escapeRegExp(match)}`, "g"),
+						() => entry.newUrl,
+					)
+				: newValue.split(match).join(entry.newUrl);
+			changed = true;
+			urlsRewritten++;
 		}
 	}
 
@@ -281,11 +400,11 @@ function stripWordPressImageSizeSuffix(url: string): string {
 	return url.replace(WORDPRESS_IMAGE_SIZE_SUFFIX, "");
 }
 
-function buildBaseUrlMatchRegex(baseUrl: string): RegExp {
+function buildBaseUrlMatchRegex(baseUrl: string, start = ""): RegExp {
 	const extensionMatch = BASE_URL_EXTENSION.exec(baseUrl);
 	const basePattern = extensionMatch
 		? `${escapeRegExp(extensionMatch[1])}(?:-\\d+x\\d+)?${escapeRegExp(extensionMatch[2])}`
 		: escapeRegExp(baseUrl);
 
-	return new RegExp(`${basePattern}(\\?[^"'\\s]*)?${URL_END}`, "g");
+	return new RegExp(`${start}${basePattern}(\\?[^"'\\s]*)?${URL_END}`, "g");
 }
