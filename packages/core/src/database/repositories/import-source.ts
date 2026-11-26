@@ -141,6 +141,59 @@ export class ImportSourceRepository {
 	}
 
 	/**
+	 * Register a pending row for an item unless one exists, and return the row
+	 * that ends up there: two runs claiming the same item get the same target.
+	 */
+	async claim(
+		kind: ImportSourceKind,
+		sourceId: string,
+		targetId: string,
+		options: { sourceUrl?: string } = {},
+	): Promise<ImportSourceRecord> {
+		await this.db
+			.insertInto("_emdash_import_sources")
+			.values({
+				id: ulid(),
+				source: this.source,
+				kind,
+				source_id: sourceId,
+				target_id: targetId,
+				collection: null,
+				source_url: options.sourceUrl ?? null,
+				completed_at: null,
+				pending: 1,
+				created_at: new Date().toISOString(),
+			})
+			.onConflict((oc) => oc.columns(["source", "kind", "source_id"]).doNothing())
+			.execute();
+		const record = await this.get(kind, sourceId);
+		if (!record) throw new Error(`Import source row for ${kind} ${sourceId} was not written`);
+		return record;
+	}
+
+	/**
+	 * Finish a pending row that still points at `claimedId`, pointing it at
+	 * `targetId`. Returns false when another run already finished the row.
+	 */
+	async settle(
+		kind: ImportSourceKind,
+		sourceId: string,
+		claimedId: string,
+		targetId: string,
+	): Promise<boolean> {
+		const result = await this.db
+			.updateTable("_emdash_import_sources")
+			.set({ target_id: targetId, pending: 0, completed_at: new Date().toISOString() })
+			.where("source", "=", this.source)
+			.where("kind", "=", kind)
+			.where("source_id", "=", sourceId)
+			.where("pending", "=", 1)
+			.where("target_id", "=", claimedId)
+			.executeTakeFirst();
+		return Number(result.numUpdatedRows ?? 0) > 0;
+	}
+
+	/**
 	 * Record that the CMS already had this item, so later runs leave it alone.
 	 * A row an import already wrote for the item is kept as it is.
 	 */

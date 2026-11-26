@@ -76,6 +76,8 @@ export interface MediaItem {
 }
 
 export interface CreateMediaInput {
+	/** Chosen by the caller when the storage key must be known before the row exists */
+	id?: string;
 	filename: string;
 	mimeType: string;
 	size?: number;
@@ -141,7 +143,7 @@ export class MediaRepository {
 	 * Create a new media item
 	 */
 	async create(input: CreateMediaInput): Promise<MediaItem> {
-		const id = ulid();
+		const id = input.id ?? ulid();
 		const now = new Date().toISOString();
 
 		const row: Omit<MediaRow, "rowid"> = {

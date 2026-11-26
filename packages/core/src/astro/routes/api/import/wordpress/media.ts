@@ -210,8 +210,18 @@ export async function importMediaWithProgress(
 
 			const sourceId = attachment.id !== undefined ? String(attachment.id) : undefined;
 			const registered = sourceId ? await importSource?.get("media", sourceId) : undefined;
+			const registeredMedia = registered ? await repo.findById(registered.targetId) : null;
+			if (registered?.pending && !registeredMedia) {
+				result.failed.push({
+					wpId: attachment.id,
+					originalUrl: attachment.url,
+					error: "Being imported by another run",
+				});
+				onProgress({ type: "progress", current, total, filename, status: "failed" });
+				continue;
+			}
 			if (registered) {
-				const existing = await repo.findById(registered.targetId);
+				const existing = registeredMedia;
 				if (existing) {
 					const existingUrl = `/_emdash/api/media/file/${existing.storageKey}`;
 					result.urlMap[attachment.url] = existingUrl;

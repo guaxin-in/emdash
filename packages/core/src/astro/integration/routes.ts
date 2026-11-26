@@ -382,6 +382,11 @@ export function injectCoreRoutes(
 	});
 
 	injectRoute({
+		pattern: "/_emdash/api/import/wordpress/media-file",
+		entrypoint: resolveRoute("api/import/wordpress/media-file.ts"),
+	});
+
+	injectRoute({
 		pattern: "/_emdash/api/import/wordpress/rewrite-urls",
 		entrypoint: resolveRoute("api/import/wordpress/rewrite-urls.ts"),
 	});

@@ -144,4 +144,30 @@ describe("WordPress media import rerun", () => {
 		]);
 		expect(result.imported.map((item) => item.wpId)).toEqual([2]);
 	});
+
+	it("leaves an attachment another run is still importing to that run", async () => {
+		await new ImportSourceRepository(db, SOURCE).claim("media", "7", "01HCLAIMED");
+
+		const result = await importMediaWithProgress(
+			[{ id: 7, url: `${SOURCE}/wp-content/uploads/a.txt`, filename: "a.txt" }],
+			db,
+			fakeStorage(),
+			() => {},
+			{ source: SOURCE },
+		);
+
+		expect(net.fetch).not.toHaveBeenCalled();
+		expect(result.deleted).toBeUndefined();
+		expect(result.failed).toEqual([
+			{
+				wpId: 7,
+				originalUrl: `${SOURCE}/wp-content/uploads/a.txt`,
+				error: "Being imported by another run",
+			},
+		]);
+		expect(await new ImportSourceRepository(db, SOURCE).get("media", "7")).toMatchObject({
+			targetId: "01HCLAIMED",
+			pending: true,
+		});
+	});
 });

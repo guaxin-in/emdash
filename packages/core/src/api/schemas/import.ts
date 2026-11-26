@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { httpUrl } from "./common.js";
+import { CONTENT_TYPE_RE } from "./media.js";
 
 // ---------------------------------------------------------------------------
 // Import
@@ -101,6 +102,16 @@ export const wpMediaImportBody = z.object({
 	stream: z.boolean().optional(),
 	/** Base URL of the source site; attachments imported from it before are not downloaded again */
 	source: httpUrl.optional(),
+});
+
+export const wpMediaFileFields = z.object({
+	/** Base URL of the source site */
+	source: httpUrl,
+	/** Attachment id, or `path:` and the path under uploads */
+	key: z.string().min(1).max(2048),
+	url: httpUrl,
+	filename: z.string().min(1).max(255),
+	type: z.string().max(255).regex(CONTENT_TYPE_RE),
 });
 
 export const importSourcesQuery = z.object({
