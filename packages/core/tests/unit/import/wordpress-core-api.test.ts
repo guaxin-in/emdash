@@ -739,7 +739,9 @@ describe("WordPress import through the core REST API: execute", () => {
 
 		const breeds = posts.find((post) => post.slug === "racas-de-caes")!;
 		const bylines = await new BylineRepository(db).getContentBylines("posts", breeds.id as string);
-		expect(bylines.map((credit) => credit.byline.slug)).toEqual(["autora"]);
+		expect(bylines.map((credit) => [credit.byline.slug, credit.byline.displayName])).toEqual([
+			["autora", "Ana Autora"],
+		]);
 
 		const menu = await getMenuWithDb("principal", db);
 		expect(menu?.items.map((item) => item.label)).toEqual([

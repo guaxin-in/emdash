@@ -175,6 +175,7 @@ export interface PluginPost {
 		login: string;
 		email: string;
 		display_name: string;
+		slug?: string;
 	} | null;
 	parent: number | null;
 	menu_order: number;
@@ -936,6 +937,8 @@ function pluginPostToNormalizedItem(post: PluginPost, siteUrl: string): Normaliz
 		date: parseWxrDate(post.date_gmt, undefined, post.date) ?? new Date(Number.NaN),
 		modified: parseWxrDate(post.modified_gmt, undefined, post.modified),
 		author: post.author?.login,
+		authorName: post.author?.display_name,
+		authorSlug: post.author?.slug,
 		categories,
 		tags,
 		customTaxonomies: Object.keys(customTaxonomies).length > 0 ? customTaxonomies : undefined,

@@ -1251,9 +1251,7 @@ export async function importContent(
 			}
 
 			const bylineId = await resolveImportByline(
-				item.author,
-				item.author, // display name fallback is the login
-				authorId,
+				{ login: item.author, name: item.authorName, slug: item.authorSlug, userId: authorId },
 				bylineRepo,
 				bylineCache,
 				importSource,

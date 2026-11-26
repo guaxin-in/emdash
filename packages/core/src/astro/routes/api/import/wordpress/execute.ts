@@ -592,9 +592,11 @@ export async function importContent(
 			}
 
 			const bylineId = await resolveImportByline(
-				post.creator,
-				authorDisplayNames?.get(post.creator ?? "") ?? post.creator,
-				authorId,
+				{
+					login: post.creator,
+					name: authorDisplayNames?.get(post.creator ?? ""),
+					userId: authorId,
+				},
 				bylineRepo,
 				bylineCache,
 			);

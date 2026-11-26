@@ -539,6 +539,52 @@ export async function ensureUniqueBylineSlug(
 	return candidate;
 }
 
+export interface ImportAuthor {
+	login: string | undefined;
+	name?: string;
+	slug?: string;
+	userId?: string;
+}
+
+const WP_NICENAME_LOGIN_LENGTH = 50;
+
+function compact(value: string): string {
+	return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function isEmail(value: string | undefined): boolean {
+	return value?.includes("@") ?? false;
+}
+
+/**
+ * WordPress derives an unedited `user_nicename` from `user_login`
+ * (`sanitize_title` of its first 50 characters), so an email login leaks
+ * through the slug too.
+ */
+function derivedFromEmail(login: string | undefined, slug: string): boolean {
+	if (!login || !isEmail(login)) return false;
+	const fromSlug = compact(slug);
+	return (
+		fromSlug === compact(login) || fromSlug === compact(login.slice(0, WP_NICENAME_LOGIN_LENGTH))
+	);
+}
+
+function slugOf(value: string): string {
+	return value ? slugifyFn(value) : "";
+}
+
+export function bylineIdentity({ login, name, slug }: Omit<ImportAuthor, "userId">): {
+	slug: string;
+	displayName: string;
+} {
+	const publicSlug = slug && !derivedFromEmail(login, slug) ? slugOf(slug) : "";
+	const publicName = name?.trim() && !isEmail(name) ? name.trim() : "";
+	const fromLogin = login && !isEmail(login) ? slugOf(login) : "";
+	const bylineSlug = publicSlug || slugOf(publicName) || fromLogin || "author";
+	const displayName = publicName || (login && !isEmail(login) ? login : bylineSlug);
+	return { slug: bylineSlug, displayName };
+}
+
 /**
  * Resolve (find-or-create) a byline for an imported WordPress author.
  * Caches results in `cache` keyed by `authorLogin:mappedUserId`. With an
@@ -546,13 +592,12 @@ export async function ensureUniqueBylineSlug(
  * across chunks and runs.
  */
 export async function resolveImportByline(
-	authorLogin: string | undefined,
-	displayName: string | undefined,
-	mappedUserId: string | undefined,
+	author: ImportAuthor,
 	bylineRepo: BylineRepository,
 	cache: Map<string, string>,
 	importSource?: ImportSourceRepository,
 ): Promise<string | undefined> {
+	const { login: authorLogin, userId: mappedUserId } = author;
 	if (!authorLogin) return undefined;
 	const cacheKey = `${authorLogin}:${mappedUserId ?? ""}`;
 	const cached = cache.get(cacheKey);
@@ -580,11 +625,12 @@ export async function resolveImportByline(
 	if (importSource && !registered?.pending) {
 		await importSource.register("byline", authorLogin, bylineId, { pending: true });
 	}
-	const slug = await ensureUniqueBylineSlug(bylineRepo, slugifyFn(authorLogin) || "author");
+	const identity = bylineIdentity(author);
+	const slug = await ensureUniqueBylineSlug(bylineRepo, identity.slug);
 	await bylineRepo.create({
 		id: bylineId,
 		slug,
-		displayName: displayName || authorLogin,
+		displayName: identity.displayName,
 		userId: mappedUserId ?? null,
 		isGuest: !mappedUserId,
 	});

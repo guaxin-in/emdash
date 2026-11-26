@@ -296,6 +296,10 @@ export interface NormalizedItem {
 	modified?: Date;
 	/** Author identifier */
 	author?: string;
+	/** Author's public name */
+	authorName?: string;
+	/** Author's public slug, as in `/author/<slug>/` */
+	authorSlug?: string;
 	/** Category slugs */
 	categories?: string[];
 	/** Tag slugs */

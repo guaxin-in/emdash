@@ -723,6 +723,7 @@ function pluginPost(
 					login: login(author),
 					email: author.email ?? "",
 					display_name: author.name,
+					slug: author.slug,
 				}
 			: null,
 		parent: post.parent || null,
