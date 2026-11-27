@@ -14,6 +14,7 @@ import type { Kysely } from "kysely";
 
 import { handleContentPublish } from "./api/handlers/content.js";
 import { ContentRepository } from "./database/repositories/content.js";
+import { followScheduledPublish } from "./database/repositories/import-source.js";
 import { OptionsRepository } from "./database/repositories/options.js";
 import type { Database } from "./database/types.js";
 import { SchemaRegistry } from "./schema/registry.js";
@@ -171,6 +172,20 @@ export async function publishDueContent(
 				});
 				if (result.success) {
 					batch.push({ collection: collection.slug, id: item.id });
+					try {
+						await followScheduledPublish(
+							db,
+							collection.slug,
+							item.id,
+							item.updatedAt,
+							currentTime.toISOString(),
+						);
+					} catch (error) {
+						console.error(
+							`[scheduled-publish] Failed to update the import record of ${collection.slug}/${item.id}:`,
+							error,
+						);
+					}
 				} else if (result.error?.code === "NOT_DUE" || result.error?.code === "PUBLISH_REJECTED") {
 					// Unscheduled or rescheduled between selection and publish — the
 					// editor changed their mind; skip quietly, not a failure.

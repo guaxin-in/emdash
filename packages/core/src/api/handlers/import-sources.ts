@@ -26,6 +26,7 @@ export interface ImportSourceItem {
 	sourceUrl: string | null;
 	completedAt: string | null;
 	createdAt: string;
+	writtenAt: string | null;
 	preexisting: boolean;
 	pending: boolean;
 	target: ImportSourceTargetState;
@@ -61,6 +62,7 @@ export async function handleImportSourcesList(
 			sourceUrl: row.sourceUrl,
 			completedAt: row.completedAt,
 			createdAt: row.createdAt,
+			writtenAt: row.writtenAt,
 			preexisting: row.preexisting,
 			pending: row.pending,
 			target: states.get(row.id) ?? "missing",

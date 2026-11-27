@@ -722,6 +722,7 @@ export interface ImportSourceTable {
 	preexisting: Generated<number>;
 	pending: Generated<number>;
 	created_at: Generated<string>;
+	written_at: string | null;
 }
 
 export interface TransferStagedFileTable {

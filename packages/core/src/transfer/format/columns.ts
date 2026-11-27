@@ -514,6 +514,7 @@ const PORTABLE_TABLE_LIST: PortableTableSpec[] = [
 			preexisting: f("preexisting", "boolean"),
 			pending: f("pending", "boolean"),
 			created_at: f("createdAt"),
+			written_at: f("writtenAt"),
 		},
 	},
 ];

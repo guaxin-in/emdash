@@ -33,6 +33,8 @@ export interface ImportSourceRow {
 	preexisting: boolean;
 	pending: boolean;
 	createdAt: string;
+	/** When the import last wrote the CMS item; later edits come from someone else. */
+	writtenAt: string | null;
 }
 
 export interface ImportSourceRecord {
@@ -65,6 +67,36 @@ export function normalizeImportSource(url: string): string {
 	const parsed = new URL(url);
 	const path = parsed.pathname.replace(TRAILING_SLASHES, "");
 	return `${parsed.protocol}//${parsed.host.toLowerCase()}${path}`;
+}
+
+/**
+ * After the CMS publishes a post on the schedule the import gave it, move the
+ * import's write time along for every source whose last write is still the
+ * newest change, so the publication doesn't read as an edit in the CMS.
+ */
+export async function followScheduledPublish(
+	db: Kysely<Database>,
+	collection: string,
+	targetId: string,
+	before: string,
+	publishedAt: string,
+): Promise<void> {
+	const rows = await db
+		.selectFrom("_emdash_import_sources")
+		.select(["id", "written_at"])
+		.where("kind", "=", "post")
+		.where("collection", "=", collection)
+		.where("target_id", "=", targetId)
+		.execute();
+	const ids = rows
+		.filter((row) => row.written_at && Date.parse(row.written_at) >= Date.parse(before))
+		.map((row) => row.id);
+	if (ids.length === 0) return;
+	await db
+		.updateTable("_emdash_import_sources")
+		.set({ written_at: publishedAt })
+		.where("id", "in", ids)
+		.execute();
 }
 
 /**
@@ -317,6 +349,16 @@ export class ImportSourceRepository {
 			.execute();
 	}
 
+	async markWritten(kind: ImportSourceKind, sourceId: string): Promise<void> {
+		await this.db
+			.updateTable("_emdash_import_sources")
+			.set({ written_at: new Date().toISOString() })
+			.where("source", "=", this.source)
+			.where("kind", "=", kind)
+			.where("source_id", "=", sourceId)
+			.execute();
+	}
+
 	async markCompleted(kind: ImportSourceKind, sourceId: string): Promise<void> {
 		await this.db
 			.updateTable("_emdash_import_sources")
@@ -346,6 +388,7 @@ export class ImportSourceRepository {
 				"preexisting",
 				"pending",
 				"created_at",
+				"written_at",
 			])
 			.where("source", "=", this.source);
 		if (options.kind) query = query.where("kind", "=", options.kind);
@@ -368,6 +411,7 @@ export class ImportSourceRepository {
 				preexisting: row.preexisting !== 0,
 				pending: row.pending !== 0,
 				createdAt: row.created_at,
+				writtenAt: row.written_at,
 			})),
 		};
 	}

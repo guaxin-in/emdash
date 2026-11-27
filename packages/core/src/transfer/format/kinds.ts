@@ -537,6 +537,7 @@ export const importSourceRecordSchema = z.strictObject({
 	preexisting: z.boolean(),
 	pending: z.boolean(),
 	createdAt: timestamp.optional(),
+	writtenAt: timestamp.optional(),
 });
 
 export const settingRecordSchema = z.strictObject({

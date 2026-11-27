@@ -1345,6 +1345,7 @@ export async function importContent(
 						await scheduleIfFuture(target.id, createdAt, inCollection);
 					}
 					await importSource?.confirm("post", sourceId);
+					await importSource?.markWritten("post", sourceId);
 				} else {
 					pendingId = registered.targetId;
 				}
@@ -1563,7 +1564,10 @@ export async function importContent(
 					translationGroupMap.set(item.translationGroup, createdId);
 				}
 
-				if (createdId) await scheduleIfFuture(createdId, createdAt);
+				if (createdId) {
+					await scheduleIfFuture(createdId, createdAt);
+					await importSource?.markWritten("post", sourceId);
+				}
 			} else {
 				result.errors.push({
 					title: item.title || "Untitled",

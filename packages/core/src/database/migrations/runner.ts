@@ -100,6 +100,7 @@ import * as m089 from "./089_auto_seed_completion.js";
 import * as m090 from "./090_redirect_enable_loop_guard.js";
 import * as m091 from "./091_redirect_artifacts.js";
 import * as m092 from "./092_import_sources.js";
+import * as m093 from "./093_import_written_at.js";
 import { CONTENT_SIZED_MIGRATIONS } from "./content-sized.js";
 
 const MIGRATIONS: Readonly<Record<string, Migration>> = Object.freeze({
@@ -194,6 +195,7 @@ const MIGRATIONS: Readonly<Record<string, Migration>> = Object.freeze({
 	"090_redirect_enable_loop_guard": m090,
 	"091_redirect_artifacts": m091,
 	"092_import_sources": m092,
+	"093_import_written_at": m093,
 });
 
 /** Ordered names from the statically registered migration set. */
