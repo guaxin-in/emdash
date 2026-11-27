@@ -25,6 +25,7 @@ import { isParseError, parseBody } from "#api/parse.js";
 import { wpPluginExecuteBody } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
 import { type ImportSourceRecord, ImportSourceRepository } from "#db/repositories/import-source.js";
+import { SeoRepository } from "#db/repositories/seo.js";
 import { importCommentsFromPlugin } from "#import/comments.js";
 import { getSource, SiteChallengeError } from "#import/index.js";
 import { importMenusFromPlugin } from "#import/menus.js";
@@ -43,6 +44,7 @@ import type {
 	ImportResult,
 	ImportSkippedItem,
 	NormalizedItem,
+	PostSeo,
 } from "#import/types.js";
 import {
 	type ImportAuthor,
@@ -588,6 +590,19 @@ const IMPORT_FIELDS: Array<{
 
 const SEO_FIELD_SLUGS = new Set(["seo_title", "seo_description"]);
 
+const SEO_TITLE_LIMIT = 200;
+const SEO_DESCRIPTION_LIMIT = 500;
+
+function panelSeo(seo: PostSeo | undefined): PostSeo | undefined {
+	const title = seo?.title && seo.title.length <= SEO_TITLE_LIMIT ? seo.title : undefined;
+	const description =
+		seo?.description && seo.description.length <= SEO_DESCRIPTION_LIMIT
+			? seo.description
+			: undefined;
+	if (!title && !description) return undefined;
+	return { ...(title ? { title } : {}), ...(description ? { description } : {}) };
+}
+
 /**
  * Coerce a WordPress meta value to an EmDash field type. WP postmeta is
  * stringly typed and inconsistent across posts (the same key can hold
@@ -1016,6 +1031,18 @@ export async function importContent(
 	// needed by the 30th item, and gating on the first item would skip it.
 	const ensuredFields = new Set<string>();
 
+	const seoRepo = new SeoRepository(emdash.db);
+	const seoEnabled = new Map<string, Promise<boolean>>();
+	const usesSeoPanel = (collection: string, item: NormalizedItem): Promise<boolean> => {
+		if (config.importSeo === false || !item.seo) return Promise.resolve(false);
+		let enabled = seoEnabled.get(collection);
+		if (!enabled) {
+			enabled = seoRepo.isEnabled(collection);
+			seoEnabled.set(collection, enabled);
+		}
+		return enabled;
+	};
+
 	// Field slug -> type per collection, for mapping custom meta/ACF onto
 	// real fields (and coercing values to the field's type)
 	const fieldTypesByCollection = new Map<string, Map<string, string>>();
@@ -1094,7 +1121,12 @@ export async function importContent(
 				// before any of them is written, so posts written at the same time
 				// never create the same field.
 				for (const field of IMPORT_FIELDS) {
-					if (config.importSeo === false && SEO_FIELD_SLUGS.has(field.slug)) continue;
+					if (
+						SEO_FIELD_SLUGS.has(field.slug) &&
+						(config.importSeo === false || (await usesSeoPanel(collection, item)))
+					) {
+						continue;
+					}
 					const ensureKey = `${collection}:${field.slug}`;
 					if (ensuredFields.has(ensureKey) || !field.check(item)) continue;
 					ensuredFields.add(ensureKey);
@@ -1409,8 +1441,9 @@ export async function importContent(
 				console.log("[WP Plugin Import] Adding featured_image:", item.featuredImage);
 			}
 
-			// Per-post SEO overrides from Yoast / Rank Math
-			if (config.importSeo !== false) {
+			const seoPanel = await usesSeoPanel(collection, item);
+			const panelValues = seoPanel ? panelSeo(item.seo) : undefined;
+			if (config.importSeo !== false && !seoPanel) {
 				const seo = extractSeo(item);
 				if (seo.title) {
 					data.seo_title = seo.title;
@@ -1501,6 +1534,7 @@ export async function importContent(
 				translationOf,
 				createdAt,
 				publishedAt,
+				...(panelValues ? { seo: panelValues } : {}),
 			});
 
 			if (createResult.success) {

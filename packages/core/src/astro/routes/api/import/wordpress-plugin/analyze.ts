@@ -27,8 +27,11 @@ export interface WpPluginAnalyzeResponse {
 	error?: { message: string };
 }
 
-/** Tells clients this CMS records import sources, so rerunning an import is safe */
-const IMPORT_SOURCES_VERSION = 4;
+/**
+ * What clients can rely on from this import: 4 records import sources, so a
+ * rerun is safe; 5 also writes the Yoast title and description into the SEO panel.
+ */
+const IMPORT_SOURCES_VERSION = 5;
 
 export const POST: APIRoute = async ({ request, locals }) => {
 	const { emdash, user } = locals;

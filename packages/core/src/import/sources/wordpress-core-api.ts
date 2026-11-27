@@ -18,6 +18,7 @@ import type { PluginComment } from "../comments.js";
 import type { PluginMenu, PluginMenuItem } from "../menus.js";
 import { SiteChallengeError } from "../registry.js";
 import { ssrfSafeFetch } from "../ssrf.js";
+import type { PostSeo } from "../types.js";
 import type {
 	fetchPluginTaxonomies,
 	PluginAnalyzeResponse,
@@ -40,7 +41,7 @@ const FIELDS = {
 	term: "id,name,slug,description,parent,count,taxonomy",
 	media: "id,source_url,mime_type,alt_text,title,caption,description,media_details",
 	attachment: "id,post,source_url,mime_type,media_type,alt_text,title,caption,date",
-	post: "id,type,status,slug,generated_slug,title,content,excerpt,date,date_gmt,modified,modified_gmt,author,parent,menu_order,meta,_links,_embedded",
+	post: "id,type,status,slug,generated_slug,title,content,excerpt,date,date_gmt,modified,modified_gmt,author,parent,menu_order,meta,_links,_embedded,yoast_head_json.title,yoast_head_json.description",
 	menu: "id,name,slug",
 	menuItem: "id,type,object,object_id,parent,menu_order,title,url,target,classes",
 	comment: "id,post,parent,author_name,author_email,status,date_gmt,content",
@@ -175,6 +176,7 @@ interface CorePost {
 	parent?: number;
 	menu_order?: number;
 	meta?: Record<string, unknown>;
+	yoast_head_json?: { title?: unknown; description?: unknown };
 	_embedded?: {
 		"wp:featuredmedia"?: Array<CoreMedia | { code: string }>;
 	};
@@ -629,6 +631,51 @@ function stringValue(value: unknown): string {
 	return typeof value === "string" ? value : "";
 }
 
+const SITE_NAME_AFTER_SEPARATOR = /(?:%%sep%%|[-–—:·•*⋆|~«»<>‹›])\s*%%sitename%%\s*$/;
+const TRAILING_SEPARATOR = /\s+(?:[-–—:·•*⋆|~«»<>‹›]|&[a-z]+;)\s*$/;
+
+function resolvedYoast(raw: string, resolved: unknown): string | undefined {
+	const written = raw.trim();
+	if (!written) return undefined;
+	if (!written.includes("%%")) return written;
+	return typeof resolved === "string" ? resolved.trim() || undefined : undefined;
+}
+
+function yoastTitle(raw: string, resolved: unknown, siteName: string): string | undefined {
+	const title = resolvedYoast(raw, resolved);
+	if (!title || !raw.includes("%%") || !SITE_NAME_AFTER_SEPARATOR.test(raw) || !siteName)
+		return title;
+	if (!title.endsWith(siteName)) return title;
+	const withoutName = title.slice(0, -siteName.length);
+	return withoutName.replace(TRAILING_SEPARATOR, "").trim() || undefined;
+}
+
+function postSeo(post: CorePost, siteName: string): PostSeo | undefined {
+	const meta = post.meta;
+	if (!meta || !("_yoast_wpseo_title" in meta || "_yoast_wpseo_metadesc" in meta)) return undefined;
+	const rawTitle = stringValue(meta._yoast_wpseo_title);
+	const rawDescription = stringValue(meta._yoast_wpseo_metadesc);
+	const title = yoastTitle(rawTitle, post.yoast_head_json?.title, siteName);
+	const description =
+		rawDescription.trim() === "%%excerpt%%"
+			? undefined
+			: resolvedYoast(rawDescription, post.yoast_head_json?.description);
+	return {
+		...(title && title !== rawText(post.title).trim() ? { title } : {}),
+		...(description ? { description } : {}),
+	};
+}
+
+function needsSiteName(post: CorePost): boolean {
+	return SITE_NAME_AFTER_SEPARATOR.test(stringValue(post.meta?._yoast_wpseo_title));
+}
+
+function coreSettings(request: CoreRequest): Promise<CoreSettings> {
+	return coreJson<CoreSettings>(request, "wp/v2/settings", {
+		_fields: "title,description,site_logo,site_icon",
+	});
+}
+
 function yoast(meta: Record<string, unknown> | undefined): Record<string, string> | undefined {
 	if (!meta || !("_yoast_wpseo_title" in meta || "_yoast_wpseo_metadesc" in meta)) return undefined;
 	return {
@@ -702,6 +749,7 @@ function pluginPost(
 	post: CorePost,
 	authors: Map<number, CoreUser>,
 	terms: TermsByTaxonomy,
+	siteName: string,
 	attachments?: Record<string, WordPressAttachment>,
 ): PluginPost {
 	const author = post.author ? authors.get(post.author) : undefined;
@@ -732,6 +780,7 @@ function pluginPost(
 		featured_image: featuredImage(post),
 		meta: post.meta ?? {},
 		yoast: yoast(post.meta),
+		seo: postSeo(post, siteName),
 		...(attachments ? { attachments } : {}),
 	};
 }
@@ -782,9 +831,12 @@ async function answerContent(
 	);
 	const terms = await postTerms(request, posts.items, taxonomies);
 	const attachments = await postAttachments(request, posts.items);
+	const siteName = posts.items.some(needsSiteName)
+		? decodeEntities((await coreSettings(request)).title ?? "")
+		: "";
 	return {
 		items: posts.items.map((post) =>
-			pluginPost(post, authors, terms, attachments.get(post.id)),
+			pluginPost(post, authors, terms, siteName, attachments.get(post.id)),
 		),
 		total: posts.total,
 		pages: posts.totalPages,
@@ -910,9 +962,7 @@ async function mediaUrl(request: CoreRequest, id: number | undefined): Promise<s
 }
 
 async function answerOptions(request: CoreRequest): Promise<Record<string, unknown>> {
-	const settings = await coreJson<CoreSettings>(request, "wp/v2/settings", {
-		_fields: "title,description,site_logo,site_icon",
-	});
+	const settings = await coreSettings(request);
 	const [logoUrl, iconUrl] = await Promise.all([
 		mediaUrl(request, settings.site_logo),
 		mediaUrl(request, settings.site_icon),

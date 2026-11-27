@@ -33,7 +33,7 @@
 			"home": "https://wp.example.com"
 		}
 	},
-	"/agenda/v1/eventos?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
+	"/agenda/v1/eventos?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Cyoast_head_json.title%2Cyoast_head_json.description&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
 		"status": 200,
 		"headers": {
 			"x-wp-total": "1",
@@ -60,11 +60,14 @@
 					"block_version": 1
 				},
 				"author": 2,
-				"generated_slug": "feira-de-adocao"
+				"generated_slug": "feira-de-adocao",
+				"yoast_head_json": {
+					"title": "Feira de adoção - Cão Local"
+				}
 			}
 		]
 	},
-	"/agenda/v1/eventos?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+	"/agenda/v1/eventos?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Cyoast_head_json.title%2Cyoast_head_json.description&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
 		"status": 200,
 		"headers": {
 			"x-wp-total": "1",
@@ -91,11 +94,14 @@
 					"block_version": 1
 				},
 				"author": 2,
-				"generated_slug": "feira-de-adocao"
+				"generated_slug": "feira-de-adocao",
+				"yoast_head_json": {
+					"title": "Feira de adoção - Cão Local"
+				}
 			}
 		]
 	},
-	"/agenda/v1/eventos?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+	"/agenda/v1/eventos?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Cyoast_head_json.title%2Cyoast_head_json.description&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
 		"status": 200,
 		"headers": {
 			"x-wp-total": "1",
@@ -122,7 +128,10 @@
 					"block_version": 1
 				},
 				"author": 2,
-				"generated_slug": "feira-de-adocao"
+				"generated_slug": "feira-de-adocao",
+				"yoast_head_json": {
+					"title": "Feira de adoção - Cão Local"
+				}
 			}
 		]
 	},
@@ -615,7 +624,7 @@
 			}
 		]
 	},
-	"/wp/v2/pages?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
+	"/wp/v2/pages?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Cyoast_head_json.title%2Cyoast_head_json.description&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
 		"status": 200,
 		"headers": {
 			"x-wp-total": "2",
@@ -652,7 +661,10 @@
 				"meta": {
 					"footnotes": ""
 				},
-				"generated_slug": "sobre"
+				"generated_slug": "sobre",
+				"yoast_head_json": {
+					"title": "Sobre - Cão Local"
+				}
 			},
 			{
 				"id": 13,
@@ -684,11 +696,14 @@
 				"meta": {
 					"footnotes": ""
 				},
-				"generated_slug": "equipe"
+				"generated_slug": "equipe",
+				"yoast_head_json": {
+					"title": "Equipe - Cão Local"
+				}
 			}
 		]
 	},
-	"/wp/v2/pages?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+	"/wp/v2/pages?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Cyoast_head_json.title%2Cyoast_head_json.description&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
 		"status": 200,
 		"headers": {
 			"x-wp-total": "3",
@@ -725,7 +740,10 @@
 				"meta": {
 					"footnotes": ""
 				},
-				"generated_slug": "privacy-policy"
+				"generated_slug": "privacy-policy",
+				"yoast_head_json": {
+					"title": "Privacy Policy - Cão Local"
+				}
 			},
 			{
 				"id": 12,
@@ -757,7 +775,10 @@
 				"meta": {
 					"footnotes": ""
 				},
-				"generated_slug": "sobre"
+				"generated_slug": "sobre",
+				"yoast_head_json": {
+					"title": "Sobre - Cão Local"
+				}
 			},
 			{
 				"id": 13,
@@ -789,11 +810,14 @@
 				"meta": {
 					"footnotes": ""
 				},
-				"generated_slug": "equipe"
+				"generated_slug": "equipe",
+				"yoast_head_json": {
+					"title": "Equipe - Cão Local"
+				}
 			}
 		]
 	},
-	"/wp/v2/pages?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+	"/wp/v2/pages?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Cyoast_head_json.title%2Cyoast_head_json.description&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
 		"status": 200,
 		"headers": {
 			"x-wp-total": "3",
@@ -830,7 +854,10 @@
 				"meta": {
 					"footnotes": ""
 				},
-				"generated_slug": "privacy-policy"
+				"generated_slug": "privacy-policy",
+				"yoast_head_json": {
+					"title": "Privacy Policy - Cão Local"
+				}
 			},
 			{
 				"id": 12,
@@ -862,7 +889,10 @@
 				"meta": {
 					"footnotes": ""
 				},
-				"generated_slug": "sobre"
+				"generated_slug": "sobre",
+				"yoast_head_json": {
+					"title": "Sobre - Cão Local"
+				}
 			},
 			{
 				"id": 13,
@@ -894,7 +924,10 @@
 				"meta": {
 					"footnotes": ""
 				},
-				"generated_slug": "equipe"
+				"generated_slug": "equipe",
+				"yoast_head_json": {
+					"title": "Equipe - Cão Local"
+				}
 			}
 		]
 	},
@@ -936,7 +969,7 @@
 		},
 		"body": []
 	},
-	"/wp/v2/posts?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Ccategories%2Ctags%2Cracas&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
+	"/wp/v2/posts?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Cyoast_head_json.title%2Cyoast_head_json.description%2Ccategories%2Ctags%2Cracas&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish": {
 		"status": 200,
 		"headers": {
 			"x-wp-total": "3",
@@ -1005,6 +1038,10 @@
 							"source_url": "https://wp.example.com/wp-content/uploads/2026/11/cao.png"
 						}
 					]
+				},
+				"yoast_head_json": {
+					"title": "Vacinas do filhote: o calendário completo",
+					"description": "Veja quando vacinar o filhote e quais reforços ele precisa."
 				}
 			},
 			{
@@ -1041,7 +1078,10 @@
 				"categories": [4, 2],
 				"tags": [5, 6],
 				"racas": [],
-				"generated_slug": "racas-de-caes"
+				"generated_slug": "racas-de-caes",
+				"yoast_head_json": {
+					"title": "Raças de cães - Cão Local"
+				}
 			},
 			{
 				"id": 21,
@@ -1077,11 +1117,14 @@
 				"categories": [1],
 				"tags": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
 				"racas": [],
-				"generated_slug": "promocao-de-racao"
+				"generated_slug": "promocao-de-racao",
+				"yoast_head_json": {
+					"title": "Promoção de ração - Cão Local"
+				}
 			}
 		]
 	},
-	"/wp/v2/posts?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Ccategories%2Ctags%2Cracas&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+	"/wp/v2/posts?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Cyoast_head_json.title%2Cyoast_head_json.description%2Ccategories%2Ctags%2Cracas&context=edit&order=asc&orderby=id&page=1&per_page=100&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
 		"status": 200,
 		"headers": {
 			"x-wp-total": "6",
@@ -1150,6 +1193,10 @@
 							"source_url": "https://wp.example.com/wp-content/uploads/2026/11/cao.png"
 						}
 					]
+				},
+				"yoast_head_json": {
+					"title": "Vacinas do filhote: o calendário completo",
+					"description": "Veja quando vacinar o filhote e quais reforços ele precisa."
 				}
 			},
 			{
@@ -1186,7 +1233,10 @@
 				"categories": [4, 2],
 				"tags": [5, 6],
 				"racas": [],
-				"generated_slug": "racas-de-caes"
+				"generated_slug": "racas-de-caes",
+				"yoast_head_json": {
+					"title": "Raças de cães - Cão Local"
+				}
 			},
 			{
 				"id": 9,
@@ -1222,7 +1272,10 @@
 				"categories": [1],
 				"tags": [],
 				"racas": [],
-				"generated_slug": "rascunho-sobre-racao"
+				"generated_slug": "rascunho-sobre-racao",
+				"yoast_head_json": {
+					"title": "Rascunho sobre ração - Cão Local"
+				}
 			},
 			{
 				"id": 10,
@@ -1258,7 +1311,10 @@
 				"categories": [1],
 				"tags": [],
 				"racas": [],
-				"generated_slug": "nota-privada"
+				"generated_slug": "nota-privada",
+				"yoast_head_json": {
+					"title": "Nota privada - Cão Local"
+				}
 			},
 			{
 				"id": 11,
@@ -1294,7 +1350,10 @@
 				"categories": [1],
 				"tags": [],
 				"racas": [],
-				"generated_slug": "post-agendado"
+				"generated_slug": "post-agendado",
+				"yoast_head_json": {
+					"title": "Post agendado - Cão Local"
+				}
 			},
 			{
 				"id": 21,
@@ -1330,11 +1389,14 @@
 				"categories": [1],
 				"tags": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
 				"racas": [],
-				"generated_slug": "promocao-de-racao"
+				"generated_slug": "promocao-de-racao",
+				"yoast_head_json": {
+					"title": "Promoção de ração - Cão Local"
+				}
 			}
 		]
 	},
-	"/wp/v2/posts?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Ccategories%2Ctags%2Cracas&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
+	"/wp/v2/posts?_embed=wp%3Afeaturedmedia&_fields=id%2Ctype%2Cstatus%2Cslug%2Cgenerated_slug%2Ctitle%2Ccontent%2Cexcerpt%2Cdate%2Cdate_gmt%2Cmodified%2Cmodified_gmt%2Cauthor%2Cparent%2Cmenu_order%2Cmeta%2C_links%2C_embedded%2Cyoast_head_json.title%2Cyoast_head_json.description%2Ccategories%2Ctags%2Cracas&context=edit&order=asc&orderby=id&page=1&per_page=50&status=publish%2Cfuture%2Cdraft%2Cpending%2Cprivate": {
 		"status": 200,
 		"headers": {
 			"x-wp-total": "6",
@@ -1403,6 +1465,10 @@
 							"source_url": "https://wp.example.com/wp-content/uploads/2026/11/cao.png"
 						}
 					]
+				},
+				"yoast_head_json": {
+					"title": "Vacinas do filhote: o calendário completo",
+					"description": "Veja quando vacinar o filhote e quais reforços ele precisa."
 				}
 			},
 			{
@@ -1439,7 +1505,10 @@
 				"categories": [4, 2],
 				"tags": [5, 6],
 				"racas": [],
-				"generated_slug": "racas-de-caes"
+				"generated_slug": "racas-de-caes",
+				"yoast_head_json": {
+					"title": "Raças de cães - Cão Local"
+				}
 			},
 			{
 				"id": 9,
@@ -1475,7 +1544,10 @@
 				"categories": [1],
 				"tags": [],
 				"racas": [],
-				"generated_slug": "rascunho-sobre-racao"
+				"generated_slug": "rascunho-sobre-racao",
+				"yoast_head_json": {
+					"title": "Rascunho sobre ração - Cão Local"
+				}
 			},
 			{
 				"id": 10,
@@ -1511,7 +1583,10 @@
 				"categories": [1],
 				"tags": [],
 				"racas": [],
-				"generated_slug": "nota-privada"
+				"generated_slug": "nota-privada",
+				"yoast_head_json": {
+					"title": "Nota privada - Cão Local"
+				}
 			},
 			{
 				"id": 11,
@@ -1547,7 +1622,10 @@
 				"categories": [1],
 				"tags": [],
 				"racas": [],
-				"generated_slug": "post-agendado"
+				"generated_slug": "post-agendado",
+				"yoast_head_json": {
+					"title": "Post agendado - Cão Local"
+				}
 			},
 			{
 				"id": 21,
@@ -1583,7 +1661,10 @@
 				"categories": [1],
 				"tags": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
 				"racas": [],
-				"generated_slug": "promocao-de-racao"
+				"generated_slug": "promocao-de-racao",
+				"yoast_head_json": {
+					"title": "Promoção de ração - Cão Local"
+				}
 			}
 		]
 	},

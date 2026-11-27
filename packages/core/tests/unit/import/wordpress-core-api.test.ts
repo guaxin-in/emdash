@@ -222,6 +222,171 @@ describe("WordPress import through the core REST API", () => {
 		expect(vaccines!.content[1]).toMatchObject({ style: "h2" });
 	});
 
+	it("reads the SEO title and description the editor wrote in Yoast", async () => {
+		serveSite();
+
+		const { items } = await fetchPluginContentPage({
+			siteUrl: site,
+			token,
+			postType: "post",
+			page: 1,
+			perPage: 50,
+			includeDrafts: true,
+		});
+
+		expect(items.map((item) => [item.sourceId, item.seo])).toEqual([
+			[
+				7,
+				{
+					title: "Vacinas do filhote: o calendário completo",
+					description: "Veja quando vacinar o filhote e quais reforços ele precisa.",
+				},
+			],
+			[8, {}],
+			[9, {}],
+			[10, {}],
+			[11, {}],
+			[21, {}],
+		]);
+	});
+
+	it("resolves Yoast variables, leaves out the site name and skips what the site makes the same way", async () => {
+		const yoast: Record<number, { meta: Record<string, string>; head?: Record<string, string> }> = {
+			7: {
+				meta: {
+					_yoast_wpseo_title: "%%title%% para tutores %%sep%% %%sitename%%",
+					_yoast_wpseo_metadesc: "%%excerpt%%",
+				},
+				head: {
+					title: "Vacinas do filhote para tutores - Cão Local",
+					description: "Quando vacinar",
+				},
+			},
+			8: {
+				meta: { _yoast_wpseo_title: "%%title%% %%sep%% %%sitename%%" },
+				head: { title: "Raças de cães - Cão Local" },
+			},
+			9: {
+				meta: {
+					_yoast_wpseo_title: "Ração: o guia %%primary_category%%",
+					_yoast_wpseo_metadesc: "  Tudo sobre ração  ",
+				},
+			},
+			21: {
+				meta: { _yoast_wpseo_title: "Promoção de ração" },
+				head: { title: "Promoção de ração" },
+			},
+			10: {
+				meta: { _yoast_wpseo_title: "%%title%% %%page%%" },
+				head: { title: 42 } as unknown as Record<string, string>,
+			},
+		};
+		serveSite({
+			alter: (path, body) => {
+				if (path !== "/wp/v2/posts" || !Array.isArray(body)) return body;
+				for (const post of body as Array<Record<string, unknown>>) {
+					const change = yoast[post.id as number];
+					if (!change) continue;
+					post.meta = { ...(post.meta as object), ...change.meta };
+					if (change.head) post.yoast_head_json = change.head;
+					else delete post.yoast_head_json;
+				}
+				return body;
+			},
+		});
+
+		const { items } = await fetchPluginContentPage({
+			siteUrl: site,
+			token,
+			postType: "post",
+			page: 1,
+			perPage: 50,
+			includeDrafts: true,
+		});
+
+		const seo = new Map(items.map((item) => [item.sourceId, item.seo]));
+		expect(seo.get(7)).toEqual({ title: "Vacinas do filhote para tutores" });
+		expect(seo.get(8)).toEqual({});
+		expect(seo.get(9)).toEqual({ description: "Tudo sobre ração" });
+		expect(seo.get(21)).toEqual({});
+		expect(seo.get(10)).toEqual({});
+	});
+
+	it("cuts a site name WordPress stores with HTML entities from the end of the title", async () => {
+		serveSite({
+			alter: (path, body) => {
+				if (path === "/wp/v2/settings")
+					return { ...(body as object), title: "Pet&#039;s &amp; Co" };
+				if (path !== "/wp/v2/posts" || !Array.isArray(body)) return body;
+				const [first] = body as Array<Record<string, unknown>>;
+				first!.meta = {
+					...(first!.meta as object),
+					_yoast_wpseo_title: "%%title%% em casa %%sep%% %%sitename%%",
+				};
+				first!.yoast_head_json = { title: "Vacinas do filhote em casa » Pet's & Co" };
+				return body;
+			},
+		});
+
+		const { items } = await fetchPluginContentPage({
+			siteUrl: site,
+			token,
+			postType: "post",
+			page: 1,
+			perPage: 50,
+			includeDrafts: true,
+		});
+
+		expect(items[0]!.seo?.title).toBe("Vacinas do filhote em casa");
+	});
+
+	it("cuts a separator written as text before the site name, and keeps a site name that is part of the sentence", async () => {
+		const titles: Record<number, [string, string]> = {
+			7: ["%%title%% - %%sitename%%", "Vacinas do filhote - Cão Local"],
+			8: ["Raças: conheça a %%sitename%%", "Raças: conheça a Cão Local"],
+		};
+		serveSite({
+			alter: (path, body) => {
+				if (path !== "/wp/v2/posts" || !Array.isArray(body)) return body;
+				for (const post of body as Array<Record<string, unknown>>) {
+					const change = titles[post.id as number];
+					if (!change) continue;
+					post.meta = { ...(post.meta as object), _yoast_wpseo_title: change[0] };
+					post.yoast_head_json = { title: change[1] };
+				}
+				return body;
+			},
+		});
+
+		const { items } = await fetchPluginContentPage({
+			siteUrl: site,
+			token,
+			postType: "post",
+			page: 1,
+			perPage: 50,
+			includeDrafts: true,
+		});
+
+		const seo = new Map(items.map((item) => [item.sourceId, item.seo]));
+		expect(seo.get(7)?.title).toBeUndefined();
+		expect(seo.get(8)?.title).toBe("Raças: conheça a Cão Local");
+	});
+
+	it("leaves SEO out of a post type without Yoast", async () => {
+		serveSite();
+
+		const { items } = await fetchPluginContentPage({
+			siteUrl: site,
+			token,
+			postType: "page",
+			page: 1,
+			perPage: 50,
+			includeDrafts: true,
+		});
+
+		expect(items.map((item) => item.seo)).toEqual([undefined, undefined, undefined]);
+	});
+
 	it("keeps the term hierarchy, the menu tree and the comment threads", async () => {
 		serveSite();
 

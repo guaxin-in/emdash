@@ -157,6 +157,44 @@ describe("WordPress Plugin Source — fetch behaviour", () => {
 		expect(items[0]!.customTaxonomies).toEqual({ genre: ["sci-fi", "fantasy"] });
 	});
 
+	it("takes the Yoast title and description the exporter sends, when they have no variables", async () => {
+		mockFetch.mockResolvedValueOnce(
+			contentResponse([
+				makePost({
+					id: 1,
+					title: "Banho",
+					yoast: { title: "Banho de cão: o guia", description: "Como dar banho" },
+				}),
+				makePost({
+					id: 2,
+					title: "Tosa",
+					yoast: { title: "Tosa", description: "%%excerpt%%" },
+				}),
+				makePost({
+					id: 3,
+					title: "Ração",
+					yoast: { title: "%%title%% %%sep%% %%sitename%%", description: "" },
+				}),
+				makePost({ id: 4, title: "Sem Yoast" }),
+			]),
+		);
+
+		const items = [];
+		for await (const item of wordpressPluginSource.fetchContent(
+			{ type: "url", url: "https://example.com", token: "test-token" },
+			{ postTypes: ["post"] },
+		)) {
+			items.push(item);
+		}
+
+		expect(items.map((item) => item.seo)).toEqual([
+			{ title: "Banho de cão: o guia", description: "Como dar banho" },
+			{},
+			{},
+			undefined,
+		]);
+	});
+
 	it("reads the exporter's GMT date as UTC regardless of the server time zone", async () => {
 		vi.stubEnv("TZ", "Europe/Zurich");
 		try {

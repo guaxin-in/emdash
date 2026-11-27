@@ -24,6 +24,7 @@ import type {
 	I18nDetection,
 	FetchOptions,
 	NormalizedItem,
+	PostSeo,
 	PostTypeAnalysis,
 	AttachmentInfo,
 } from "../types.js";
@@ -194,6 +195,7 @@ export interface PluginPost {
 	meta: Record<string, unknown>;
 	acf?: Record<string, unknown>;
 	yoast?: Record<string, string>;
+	seo?: PostSeo;
 	rankmath?: Record<string, string>;
 	/** BCP 47 locale from WPML/Polylang (when detected) */
 	locale?: string;
@@ -882,6 +884,16 @@ function getRequestConfig(input: SourceInput): {
 /**
  * Convert plugin post to normalized item
  */
+function writtenSeo(post: PluginPost): PostSeo | undefined {
+	if (!post.yoast) return undefined;
+	const title = post.yoast.title?.trim();
+	const description = post.yoast.description?.trim();
+	return {
+		...(title && !title.includes("%%") && title !== post.title.trim() ? { title } : {}),
+		...(description && !description.includes("%%") ? { description } : {}),
+	};
+}
+
 function pluginPostToNormalizedItem(post: PluginPost, siteUrl: string): NormalizedItem {
 	const content = post.content
 		? gutenbergToPortableText(
@@ -943,6 +955,7 @@ function pluginPostToNormalizedItem(post: PluginPost, siteUrl: string): Normaliz
 		tags,
 		customTaxonomies: Object.keys(customTaxonomies).length > 0 ? customTaxonomies : undefined,
 		meta,
+		seo: post.seo ?? writtenSeo(post),
 		featuredImage: post.featured_image?.url,
 		locale: post.locale,
 		translationGroup: post.translation_group,

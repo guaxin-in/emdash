@@ -274,6 +274,11 @@ export interface ImportAnalysis {
 // Normalized Content Types
 // =============================================================================
 
+export interface PostSeo {
+	title?: string;
+	description?: string;
+}
+
 /** Normalized content item - produced by all sources */
 export interface NormalizedItem {
 	/** Original ID from source */
@@ -306,6 +311,8 @@ export interface NormalizedItem {
 	tags?: string[];
 	/** Custom meta fields */
 	meta?: Record<string, unknown>;
+	/** SEO title and description the editor wrote, as the SEO panel takes them */
+	seo?: PostSeo;
 	/** Featured image URL */
 	featuredImage?: string;
 	/** Parent post ID (for hierarchical content like pages) */
