@@ -2,6 +2,7 @@
  * Transformers for WordPress embed blocks
  */
 
+import { extractCaption } from "../inline.js";
 import type { BlockTransformer } from "../types.js";
 import { attrString } from "../types.js";
 
@@ -29,7 +30,7 @@ export const embed: BlockTransformer = (block, _options, context) => {
 			_key: context.generateKey(),
 			url: url || iframeSrc || "",
 			provider: providerSlug || detectProvider(url || iframeSrc || ""),
-			html: block.innerHTML.trim() || undefined,
+			...htmlAndCaption(block.innerHTML),
 		},
 	];
 };
@@ -72,7 +73,7 @@ export const video: BlockTransformer = (block, _options, context) => {
 			_key: context.generateKey(),
 			url: videoSrc || "",
 			provider: "video",
-			html: block.innerHTML.trim() || undefined,
+			...htmlAndCaption(block.innerHTML),
 		},
 	];
 };
@@ -94,15 +95,27 @@ export const audio: BlockTransformer = (block, _options, context) => {
 			_key: context.generateKey(),
 			url: audioSrc || "",
 			provider: "audio",
-			html: block.innerHTML.trim() || undefined,
+			...htmlAndCaption(block.innerHTML),
 		},
 	];
 };
 
+const FIGCAPTION_PATTERN = /<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/i;
+
+/**
+ * The block's HTML and its caption, with the caption taken out of the HTML so a renderer that
+ * shows both doesn't show it twice
+ */
+function htmlAndCaption(innerHTML: string): { html?: string; caption?: string } {
+	const caption = extractCaption(innerHTML);
+	const html = (caption ? innerHTML.replace(FIGCAPTION_PATTERN, "") : innerHTML).trim();
+	return { html: html || undefined, ...(caption ? { caption } : {}) };
+}
+
 /**
  * Detect embed provider from URL
  */
-function detectProvider(url: string): string | undefined {
+export function detectProvider(url: string): string | undefined {
 	if (!url) return undefined;
 
 	const urlLower = url.toLowerCase();
@@ -136,6 +149,9 @@ function detectProvider(url: string): string | undefined {
 	}
 	if (urlLower.includes("gist.github.com")) {
 		return "gist";
+	}
+	if (urlLower.includes("giphy.com")) {
+		return "giphy";
 	}
 
 	return undefined;

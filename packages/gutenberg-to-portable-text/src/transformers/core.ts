@@ -8,11 +8,19 @@ import {
 	extractCaption,
 	extractSrc,
 	extractText,
+	hasInlineMedia,
+	parseInlineSegments,
 } from "../inline.js";
+import { listNumbering, olReversed, olStart, type ListNumbering } from "../list-numbering.js";
+import { mediaBlock as inlineMediaBlock, segmentBlocks, shortcodeMediaBlock } from "../media.js";
+import { onlyShortcodeMedia, splitShortcodeMedia } from "../shortcode-media.js";
+import { expandMediaShortcodes } from "../shortcodes.js";
 import type {
 	GutenbergBlock,
 	PortableTextBlock,
 	PortableTextButtonBlock,
+	PortableTextMarkDef,
+	PortableTextSpan,
 	PortableTextTextBlock,
 	BlockTransformer,
 	TransformContext,
@@ -21,6 +29,7 @@ import { attrString, attrNumber, attrBoolean, attrObject } from "../types.js";
 import { sanitizeHref } from "../url.js";
 
 // Regex patterns for core block transformers
+const LEFT_SHORTCODE_PATTERN = /\[\/?[a-z_][\w-]*[\s\]/]/i;
 const UOL_TAG_PATTERN = /<[uo]l[^>]*>([\s\S]*)<\/[uo]l>/i;
 const LI_TAG_PATTERN = /<li[^>]*>([\s\S]*?)<\/li>/i;
 const UL_TAG_PATTERN = /<ul[^>]*>([\s\S]*)<\/ul>/i;
@@ -40,12 +49,23 @@ const AMP_ENTITY_PATTERN = /&amp;/g;
 const QUOT_ENTITY_PATTERN = /&quot;/g;
 const APOS_ENTITY_PATTERN = /&#039;/g;
 const NBSP_ENTITY_PATTERN = /&nbsp;/g;
+const LONE_IFRAME_PATTERN =
+	/^(?:<iframe\b[^>]*>[^<]*<\/iframe>|<(figure|div|p)\b[^>]*>\s*<iframe\b[^>]*>[^<]*<\/iframe>\s*<\/\1>)$/i;
 
 /**
  * core/paragraph → block with style "normal"
  */
-export const paragraph: BlockTransformer = (block, _options, context) => {
-	const { children, markDefs } = context.parseInlineContent(block.innerHTML);
+export const paragraph: BlockTransformer = (block, options, context) => {
+	const html = expandMediaShortcodes(block.innerHTML, options.attachments);
+	if (hasInlineMedia(html)) {
+		return segmentBlocks(
+			parseInlineSegments(html, context.generateKey),
+			context.generateKey,
+			(children, markDefs) => textBlock(context, "normal", children, markDefs),
+		);
+	}
+
+	const { children, markDefs } = context.parseInlineContent(html);
 
 	// Skip empty paragraphs
 	if (children.length === 1 && children[0]?.text === "") {
@@ -71,6 +91,14 @@ export const paragraph: BlockTransformer = (block, _options, context) => {
  */
 export const heading: BlockTransformer = (block, _options, context) => {
 	const level = attrNumber(block.attrs, "level") ?? 2;
+	if (hasInlineMedia(block.innerHTML)) {
+		return segmentBlocks(
+			parseInlineSegments(block.innerHTML, context.generateKey),
+			context.generateKey,
+			(children, markDefs) => textBlock(context, toHeadingStyle(level), children, markDefs),
+		);
+	}
+
 	const { children, markDefs } = context.parseInlineContent(block.innerHTML);
 
 	const result: PortableTextTextBlock = {
@@ -96,16 +124,24 @@ export const list: BlockTransformer = (block, _options, context) => {
 	const ordered = block.attrs.ordered === true;
 	const listItem = ordered ? "number" : "bullet";
 
+	const numbering = ordered
+		? listNumbering(
+				block.attrs.start ?? olStart(block.innerHTML),
+				block.attrs.reversed ?? olReversed(block.innerHTML),
+				context.generateKey,
+			)
+		: undefined;
+
 	// Check for new format (WordPress 6.x) with core/list-item innerBlocks
 	if (block.innerBlocks.length > 0) {
-		return parseListItemBlocks(block.innerBlocks, listItem, 1, context);
+		return parseListItemBlocks(block.innerBlocks, listItem, 1, context, numbering);
 	}
 
 	// Old format: HTML content in innerHTML
 	const listMatch = block.innerHTML.match(UOL_TAG_PATTERN);
 	const listContent = listMatch?.[1] || block.innerHTML;
 
-	return parseListItems(listContent, listItem, 1, context);
+	return parseListItems(listContent, listItem, 1, context, numbering);
 };
 
 /**
@@ -116,6 +152,7 @@ function parseListItemBlocks(
 	listItem: "bullet" | "number",
 	level: number,
 	context: TransformContext,
+	numbering?: ListNumbering,
 ): PortableTextTextBlock[] {
 	const blocks: PortableTextTextBlock[] = [];
 
@@ -135,6 +172,7 @@ function parseListItemBlocks(
 				style: "normal",
 				listItem,
 				level,
+				...numbering,
 				children,
 			};
 
@@ -151,8 +189,21 @@ function parseListItemBlocks(
 				if (nested.blockName === "core/list") {
 					const nestedOrdered = nested.attrs.ordered === true;
 					const nestedListItem = nestedOrdered ? "number" : "bullet";
+					const nestedNumbering = nestedOrdered
+						? listNumbering(
+								nested.attrs.start ?? olStart(nested.innerHTML),
+								nested.attrs.reversed ?? olReversed(nested.innerHTML),
+								context.generateKey,
+							)
+						: undefined;
 					blocks.push(
-						...parseListItemBlocks(nested.innerBlocks, nestedListItem, level + 1, context),
+						...parseListItemBlocks(
+							nested.innerBlocks,
+							nestedListItem,
+							level + 1,
+							context,
+							nestedNumbering,
+						),
 					);
 				}
 			}
@@ -170,6 +221,7 @@ function parseListItems(
 	listItem: "bullet" | "number",
 	level: number,
 	context: TransformContext,
+	numbering?: ListNumbering,
 ): PortableTextTextBlock[] {
 	const blocks: PortableTextTextBlock[] = [];
 
@@ -194,6 +246,7 @@ function parseListItems(
 				style: "normal",
 				listItem,
 				level,
+				...numbering,
 				children,
 			};
 
@@ -209,7 +262,15 @@ function parseListItems(
 			blocks.push(...parseListItems(nestedUl[1], "bullet", level + 1, context));
 		}
 		if (nestedOl?.[1]) {
-			blocks.push(...parseListItems(nestedOl[1], "number", level + 1, context));
+			blocks.push(
+				...parseListItems(
+					nestedOl[1],
+					"number",
+					level + 1,
+					context,
+					listNumbering(olStart(nestedOl[0]), olReversed(nestedOl[0]), context.generateKey),
+				),
+			);
 		}
 	}
 
@@ -944,6 +1005,21 @@ export const pullquote: BlockTransformer = (block, _options, context) => {
  * core/html → htmlBlock (pass through)
  */
 export const html: BlockTransformer = (block, _options, context) => {
+	const frame = block.innerHTML.trim();
+	if (LONE_IFRAME_PATTERN.test(frame)) {
+		const segments = parseInlineSegments(frame, context.generateKey);
+		const only = segments[0];
+		if (
+			segments.length === 1 &&
+			only &&
+			"media" in only &&
+			only.media.kind !== "shortcode" &&
+			only.media.src
+		) {
+			return [inlineMediaBlock(only.media, context.generateKey)];
+		}
+	}
+
 	return [
 		{
 			_type: "htmlBlock",
@@ -999,7 +1075,19 @@ export const nextpage: BlockTransformer = (_block, _options, context) => {
 /**
  * core/shortcode → htmlBlock (preserve for manual handling)
  */
-export const shortcode: BlockTransformer = (block, _options, context) => {
+export const shortcode: BlockTransformer = (block, options, context) => {
+	const text = block.innerHTML.trim();
+	const expanded = expandMediaShortcodes(text, options.attachments);
+	const media = onlyShortcodeMedia(expanded);
+	if (media) return media.map((each) => shortcodeMediaBlock(each, context.generateKey));
+	if (expanded !== text && !leavesShortcode(expanded)) {
+		if (!expanded.trim()) return [];
+		return segmentBlocks(
+			parseInlineSegments(expanded, context.generateKey),
+			context.generateKey,
+			(children, markDefs) => textBlock(context, "normal", children, markDefs),
+		);
+	}
 	return [
 		{
 			_type: "htmlBlock",
@@ -1009,6 +1097,12 @@ export const shortcode: BlockTransformer = (block, _options, context) => {
 		},
 	];
 };
+
+function leavesShortcode(expanded: string): boolean {
+	return splitShortcodeMedia(expanded).some(
+		(part) => typeof part === "string" && LEFT_SHORTCODE_PATTERN.test(part),
+	);
+}
 
 /**
  * core/media-text → columns block with 2 columns
@@ -1067,3 +1161,18 @@ export const mediaText: BlockTransformer = (block, _options, context) => {
 		},
 	];
 };
+
+function textBlock(
+	context: TransformContext,
+	style: PortableTextTextBlock["style"],
+	children: PortableTextSpan[],
+	markDefs: PortableTextMarkDef[],
+): PortableTextTextBlock {
+	return {
+		_type: "block",
+		_key: context.generateKey(),
+		style,
+		children,
+		...(markDefs.length > 0 ? { markDefs } : {}),
+	};
+}

@@ -8,19 +8,32 @@
 
 import { parse } from "@wordpress/block-serialization-default-parser";
 
-import { extractText, parseInlineContent } from "./inline.js";
+import { classicToHtml } from "./classic.js";
+import {
+	extractText,
+	hasInlineMedia,
+	freeformText,
+	parseInlineContent,
+	parseInlineSegments,
+	parseListItem,
+} from "./inline.js";
+import { listNumbering, olReversed, olStart, type ListNumbering } from "./list-numbering.js";
+import { mediaBlock, shortcodeMediaBlock } from "./media.js";
+import { splitShortcodeMedia } from "./shortcode-media.js";
+import { expandMediaShortcodes } from "./shortcodes.js";
 import { table as tableTransformer } from "./transformers/core.js";
 import { getTransformer } from "./transformers/index.js";
 import type {
 	GutenbergBlock,
 	PortableTextBlock,
+	PortableTextTextBlock,
 	ConvertOptions,
 	TransformContext,
 } from "./types.js";
 
 // Regex patterns for HTML parsing and conversion
 const BLOCK_ELEMENT_PATTERN =
-	/<(p|h[1-6]|blockquote|pre|ul|ol|figure|div|hr)[^>]*>([\s\S]*?)<\/\1>|<(hr|br)\s*\/?>|<img\s+[^>]+\/?>/gu;
+	/<(p|h[1-6]|blockquote|pre|ul|ol|figure|div|hr)\b[^>]*>([\s\S]*?)<\/\1>|<(hr|br)\b[^<>]*>|<img\s+[^>]+\/?>|<iframe\b[^>]*>[\s\S]*?<\/iframe>/giu;
 const WORD_CHARACTER_PATTERN = /\w/;
 const TABLE_BLOCK_CONTENT_PATTERN = /<(?:img|h[1-6]|ul|ol|pre|blockquote|hr)\b/i;
 const MERGED_CELL_PATTERN = /\b(?:colspan|rowspan)\s*=\s*(?:["']\s*)?(?:[2-9]|[1-9]\d)/i;
@@ -32,15 +45,9 @@ const BLOCK_END_INSIDE_CELL_PATTERN = /<\/(?:p|div)>(?!\s*<\/(?:p|div|t[dh])>)/g
 const BLOCK_START_INSIDE_CELL_PATTERN =
 	/(?<!(?:<(?:t[dh]|p|div)\b[^>]*>|<br\s*\/?>)\s*)<(?:p|div)\b/gi;
 const ALL_WHITESPACE_PATTERN = /\s+/g;
-const LINKED_IMAGE_PATTERN = /<a\s+[^>]*href=["']([^"']+)["'][^>]*>\s*<img\s+([^>]+)\/?>\s*<\/a>/gu;
-const STANDALONE_IMAGE_PATTERN = /<img\s+[^>]+\/?>/gu;
-const IMG_TAG_PATTERN = /<img[^>]+>/i;
-const SRC_ATTR_PATTERN = /src=["']([^"']+)["']/i;
-const ALT_ATTR_PATTERN = /alt=["']([^"']*)["']/i;
+const PARAGRAPH_PATTERN = /<p\b[^>]*>([\s\S]*?)<\/p>/gi;
 const LIST_ITEM_PATTERN = /<li[^>]*>([\s\S]*?)<\/li>/gu;
 const CODE_TAG_PATTERN = /<code[^>]*>([\s\S]*?)<\/code>/i;
-const HTML_TAG_PATTERN = /<[^>]+>/g;
-const FIGCAPTION_TAG_PATTERN = /<figcaption[^>]*>([\s\S]*?)<\/figcaption>/i;
 const AMP_ENTITY_PATTERN = /&amp;/g;
 const LESS_THAN_ENTITY_PATTERN = /&lt;/g;
 const GREATER_THAN_ENTITY_PATTERN = /&gt;/g;
@@ -67,6 +74,8 @@ export type {
 	PortableTextCoverBlock,
 	PortableTextFileBlock,
 	PortableTextPullquoteBlock,
+	WordPressAttachment,
+	WordPressAttachments,
 	PortableTextSpan,
 	PortableTextMarkDef,
 	ConvertOptions,
@@ -76,6 +85,7 @@ export type {
 
 // Re-export transformers for customization
 export { defaultTransformers, fallbackTransformer } from "./transformers/index.js";
+export { shortcodeAttachmentNeeds } from "./shortcodes.js";
 export * as coreTransformers from "./transformers/core.js";
 export * as embedTransformers from "./transformers/embed.js";
 
@@ -146,8 +156,7 @@ export function gutenbergToPortableText(
 	const hasBlocks = content.includes("<!-- wp:");
 
 	if (!hasBlocks) {
-		// Classic editor content - treat as HTML
-		return htmlToPortableText(content, options);
+		return htmlToPortableText(classicToHtml(content, options.attachments), options);
 	}
 
 	// Parse Gutenberg blocks
@@ -177,6 +186,55 @@ export function htmlToPortableText(
 	let lastIndex = 0;
 	let match;
 
+	const pushInline = (fragment: string, style: PortableTextTextBlock["style"]) => {
+		if (!fragment.trim()) return;
+		for (const segment of parseInlineSegments(fragment, generateKey)) {
+			if ("media" in segment) {
+				blocks.push(mediaBlock(segment.media, generateKey));
+			} else if (segment.children.some((child) => child.text.trim())) {
+				blocks.push({
+					_type: "block",
+					_key: generateKey(),
+					style,
+					children: segment.children,
+					markDefs: segment.markDefs.length > 0 ? segment.markDefs : undefined,
+				});
+			}
+		}
+	};
+
+	const pushListItem = (
+		fragment: string,
+		listItem: "bullet" | "number",
+		numbering: ListNumbering | undefined,
+	) => {
+		const { children, markDefs, media } = hasInlineMedia(fragment)
+			? parseListItem(fragment, generateKey)
+			: { ...parseInlineContent(fragment, generateKey), media: [] };
+		for (const found of media) blocks.push(mediaBlock(found, generateKey));
+		if (media.length > 0 && !children.some((span) => span.text.trim())) return;
+		blocks.push({
+			_type: "block",
+			_key: generateKey(),
+			style: "normal",
+			listItem,
+			level: 1,
+			...numbering,
+			children,
+			markDefs: markDefs.length > 0 ? markDefs : undefined,
+		});
+	};
+
+	const pushParagraphs = (fragment: string, style: PortableTextTextBlock["style"]) => {
+		let last = 0;
+		for (const paragraph of fragment.matchAll(PARAGRAPH_PATTERN)) {
+			pushInline(fragment.slice(last, paragraph.index), style);
+			pushInline(paragraph[1] ?? "", style);
+			last = paragraph.index + paragraph[0].length;
+		}
+		pushInline(fragment.slice(last), style);
+	};
+
 	const tables = findClassicTables(html);
 	let nextTable = 0;
 	// Tables that would lose content are skipped here and read as plain HTML by the scan below.
@@ -191,19 +249,7 @@ export function htmlToPortableText(
 			);
 			if (tableBlocks.length === 0) continue;
 
-			const between = html.slice(lastIndex, table.start).trim();
-			if (between) {
-				const { children, markDefs } = parseInlineContent(between, generateKey);
-				if (children.some((c) => c.text.trim())) {
-					blocks.push({
-						_type: "block",
-						_key: generateKey(),
-						style: "normal",
-						children,
-						markDefs: markDefs.length > 0 ? markDefs : undefined,
-					});
-				}
-			}
+			pushInline(html.slice(lastIndex, table.start), "normal");
 			blocks.push(...tableBlocks);
 			lastIndex = table.end;
 		}
@@ -221,181 +267,64 @@ export function htmlToPortableText(
 		const tag = (match[1] || match[3] || "").toLowerCase();
 		const content = match[2] || "";
 
-		// Handle text between matches
-		const between = html.slice(lastIndex, match.index).trim();
-		if (between) {
-			const { children, markDefs } = parseInlineContent(between, generateKey);
-			if (children.some((c) => c.text.trim())) {
-				blocks.push({
-					_type: "block",
-					_key: generateKey(),
-					style: "normal",
-					children,
-					markDefs: markDefs.length > 0 ? markDefs : undefined,
-				});
-			}
-		}
+		pushInline(html.slice(lastIndex, match.index), "normal");
 		lastIndex = match.index + match[0].length;
 
-		// Check for standalone <img> tag (not wrapped in figure/p)
-		if (fullMatch.toLowerCase().startsWith("<img")) {
-			const srcMatch = fullMatch.match(SRC_ATTR_PATTERN);
-			const altMatch = fullMatch.match(ALT_ATTR_PATTERN);
-			if (srcMatch?.[1]) {
-				const imgUrl = decodeUrlEntities(srcMatch[1]);
-				blocks.push({
-					_type: "image",
-					_key: generateKey(),
-					asset: {
-						_type: "reference",
-						_ref: imgUrl,
-						url: imgUrl,
-					},
-					alt: altMatch?.[1],
-				});
-			}
+		if (!tag) {
+			pushInline(fullMatch, "normal");
 			continue;
 		}
 
-		// Transform based on tag
 		switch (tag) {
 			case "p":
-			case "div": {
-				// Extract any images first (including those wrapped in <a> tags)
-				// Match: <a...><img...></a> or standalone <img...>
-				// Track positions of linked images so we don't double-process
-				const linkedImgPositions: Array<{ start: number; end: number }> = [];
-
-				// First extract linked images
-				let linkedMatch;
-				while ((linkedMatch = LINKED_IMAGE_PATTERN.exec(content)) !== null) {
-					const linkUrl = decodeUrlEntities(linkedMatch[1]!);
-					const imgAttrs = linkedMatch[2]!;
-					const srcMatch = imgAttrs.match(SRC_ATTR_PATTERN);
-					const altMatch = imgAttrs.match(ALT_ATTR_PATTERN);
-					if (srcMatch?.[1]) {
-						const imgUrl = decodeUrlEntities(srcMatch[1]);
-						blocks.push({
-							_type: "image",
-							_key: generateKey(),
-							asset: {
-								_type: "reference",
-								_ref: imgUrl,
-								url: imgUrl,
-							},
-							alt: altMatch?.[1],
-							link: linkUrl,
-						});
-					}
-					linkedImgPositions.push({
-						start: linkedMatch.index,
-						end: linkedMatch.index + linkedMatch[0].length,
-					});
-				}
-
-				// Then extract standalone images (not inside <a> tags)
-				let imgMatch;
-				while ((imgMatch = STANDALONE_IMAGE_PATTERN.exec(content)) !== null) {
-					// Skip if this image is inside a linked image we already processed
-					const isLinked = linkedImgPositions.some(
-						(pos) => imgMatch!.index >= pos.start && imgMatch!.index < pos.end,
-					);
-					if (isLinked) continue;
-
-					const srcMatch = imgMatch[0].match(SRC_ATTR_PATTERN);
-					const altMatch = imgMatch[0].match(ALT_ATTR_PATTERN);
-					if (srcMatch?.[1]) {
-						const imgUrl = decodeUrlEntities(srcMatch[1]);
-						blocks.push({
-							_type: "image",
-							_key: generateKey(),
-							asset: {
-								_type: "reference",
-								_ref: imgUrl,
-								url: imgUrl,
-							},
-							alt: altMatch?.[1],
-						});
-					}
-				}
-
-				// Then handle the text content (with images and image links stripped)
-				let textContent = content
-					.replace(LINKED_IMAGE_PATTERN, "") // Remove linked images
-					.replace(STANDALONE_IMAGE_PATTERN, "") // Remove standalone images
-					.trim();
-				if (textContent) {
-					const { children, markDefs } = parseInlineContent(textContent, generateKey);
-					if (children.some((c) => c.text.trim())) {
-						blocks.push({
-							_type: "block",
-							_key: generateKey(),
-							style: "normal",
-							children,
-							markDefs: markDefs.length > 0 ? markDefs : undefined,
-						});
-					}
-				}
+				pushInline(content, "normal");
 				break;
-			}
+
+			case "div":
+				pushParagraphs(content, "normal");
+				break;
 
 			case "h1":
 			case "h2":
 			case "h3":
 			case "h4":
 			case "h5":
-			case "h6": {
-				const { children, markDefs } = parseInlineContent(content, generateKey);
-				blocks.push({
-					_type: "block",
-					_key: generateKey(),
-					style: tag,
-					children,
-					markDefs: markDefs.length > 0 ? markDefs : undefined,
-				});
+			case "h6":
+				pushInline(content, tag);
 				break;
-			}
 
-			case "blockquote": {
-				const { children, markDefs } = parseInlineContent(content, generateKey);
-				blocks.push({
-					_type: "block",
-					_key: generateKey(),
-					style: "blockquote",
-					children,
-					markDefs: markDefs.length > 0 ? markDefs : undefined,
-				});
+			case "blockquote":
+				pushParagraphs(content, "blockquote");
 				break;
-			}
 
 			case "pre": {
 				// Extract code content
 				const codeMatch = content.match(CODE_TAG_PATTERN);
-				const code = codeMatch?.[1] || content;
-				blocks.push({
-					_type: "code",
-					_key: generateKey(),
-					code: decodeHtmlEntities(code),
-				});
+				const parts = splitShortcodeMedia(codeMatch?.[1] || content);
+				for (const part of parts) {
+					if (typeof part !== "string") {
+						blocks.push(shortcodeMediaBlock(part, generateKey));
+					} else if (parts.length === 1 || part.trim()) {
+						blocks.push({
+							_type: "code",
+							_key: generateKey(),
+							code: decodeHtmlEntities(part),
+						});
+					}
+				}
 				break;
 			}
 
 			case "ul":
 			case "ol": {
 				const listItem = tag === "ol" ? "number" : "bullet";
+				const numbering =
+					tag === "ol"
+						? listNumbering(olStart(fullMatch), olReversed(fullMatch), generateKey)
+						: undefined;
 				let liMatch;
 				while ((liMatch = LIST_ITEM_PATTERN.exec(content)) !== null) {
-					const liContent = liMatch[1] || "";
-					const { children, markDefs } = parseInlineContent(liContent, generateKey);
-					blocks.push({
-						_type: "block",
-						_key: generateKey(),
-						style: "normal",
-						listItem,
-						level: 1,
-						children,
-						markDefs: markDefs.length > 0 ? markDefs : undefined,
-					});
+					pushListItem(liMatch[1] || "", listItem, numbering);
 				}
 				break;
 			}
@@ -409,47 +338,14 @@ export function htmlToPortableText(
 				break;
 			}
 
-			case "figure": {
-				// Check for image
-				const imgMatch = content.match(IMG_TAG_PATTERN);
-				if (imgMatch) {
-					const srcMatch = imgMatch[0].match(SRC_ATTR_PATTERN);
-					const altMatch = imgMatch[0].match(ALT_ATTR_PATTERN);
-					const captionMatch = content.match(FIGCAPTION_TAG_PATTERN);
-					const imgUrl = srcMatch?.[1] ? decodeUrlEntities(srcMatch[1]) : "";
-
-					blocks.push({
-						_type: "image",
-						_key: generateKey(),
-						asset: {
-							_type: "reference",
-							_ref: imgUrl,
-							url: imgUrl || undefined,
-						},
-						alt: altMatch?.[1],
-						caption: captionMatch?.[1]?.replace(HTML_TAG_PATTERN, "").trim(),
-					});
-				}
+			case "figure":
+				pushInline(fullMatch, "normal");
 				break;
-			}
 		}
 	}
 	pushTablesBefore(html.length);
 
-	// Handle remaining text
-	const remaining = html.slice(lastIndex).trim();
-	if (remaining) {
-		const { children, markDefs } = parseInlineContent(remaining, generateKey);
-		if (children.some((c) => c.text.trim())) {
-			blocks.push({
-				_type: "block",
-				_key: generateKey(),
-				style: "normal",
-				children,
-				markDefs: markDefs.length > 0 ? markDefs : undefined,
-			});
-		}
-	}
+	pushInline(html.slice(lastIndex), "normal");
 
 	return blocks;
 }
@@ -572,6 +468,12 @@ function transformBlock(
 	options: ConvertOptions,
 	context: TransformContext,
 ): PortableTextBlock[] {
+	if (!block.blockName && block.innerBlocks.length === 0 && block.innerHTML.trim()) {
+		const html = freeformText(expandMediaShortcodes(block.innerHTML, options.attachments));
+		if (html !== undefined) {
+			return htmlToPortableText(html, { ...options, keyGenerator: context.generateKey });
+		}
+	}
 	const transformer = getTransformer(block.blockName, options.customTransformers);
 	return transformer(block, options, context);
 }
@@ -589,16 +491,6 @@ function decodeHtmlEntities(html: string): string {
 		.replace(NUMERIC_AMP_ENTITY_PATTERN, "&") // &#038; or &#38;
 		.replace(HEX_AMP_ENTITY_PATTERN, "&") // &#x26;
 		.replace(NBSP_ENTITY_PATTERN, " ");
-}
-
-/**
- * Decode HTML entities in URLs (used for image src attributes)
- */
-function decodeUrlEntities(url: string): string {
-	return url
-		.replace(AMP_ENTITY_PATTERN, "&")
-		.replace(NUMERIC_AMP_ENTITY_PATTERN, "&")
-		.replace(HEX_AMP_ENTITY_PATTERN, "&");
 }
 
 /**

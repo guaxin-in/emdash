@@ -46,6 +46,10 @@ export interface PortableTextTextBlock {
 	style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
 	listItem?: "bullet" | "number";
 	level?: number;
+	/** Identity of the ordered list the item belongs to, shared by its items */
+	listId?: string;
+	/** First number of the ordered list the item belongs to */
+	listStart?: number;
 	children: PortableTextSpan[];
 	markDefs?: PortableTextMarkDef[];
 }
@@ -86,6 +90,7 @@ export interface PortableTextEmbedBlock {
 	url: string;
 	provider?: string;
 	html?: string;
+	caption?: string;
 }
 
 /**
@@ -239,6 +244,8 @@ export type PortableTextBlock =
 export interface ConvertOptions {
 	/** Map of WordPress media IDs to EmDash media IDs/URLs */
 	mediaMap?: Map<number, string>;
+	/** WordPress attachments the media shortcodes of the post name, for [gallery] and players without a file */
+	attachments?: WordPressAttachments;
 	/** Custom block transformers */
 	customTransformers?: Record<string, BlockTransformer>;
 	/** Whether to generate keys (default: true) */
@@ -304,4 +311,31 @@ export function attrObject(
 ): Record<string, unknown> | undefined {
 	const v = attrs[key];
 	return isRecord(v) ? v : undefined;
+}
+
+/**
+ * A WordPress attachment as the media shortcodes read it
+ */
+export interface WordPressAttachment {
+	url: string;
+	/** ID of the post the attachment belongs to */
+	parent?: number;
+	/** `image` or `file`, as the REST API's `media_type` */
+	mediaType?: string;
+	mimeType?: string;
+	alt?: string;
+	/** Raw caption HTML */
+	caption?: string;
+	title?: string;
+	/** Local date, as the REST API's `date` */
+	date?: string;
+}
+
+/**
+ * The attachments a post's media shortcodes can show, keyed by attachment ID
+ */
+export interface WordPressAttachments {
+	/** ID of the post being converted */
+	post: number;
+	media: Record<string, WordPressAttachment>;
 }

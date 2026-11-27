@@ -28,6 +28,7 @@ const knownProviders = [
 	["soundcloud.com", "soundcloud"],
 	["codepen.io", "codepen"],
 	["gist.github.com", "gist"],
+	["giphy.com", "giphy"],
 ] as const;
 
 describe("gutenbergToPortableText", () => {
@@ -493,6 +494,29 @@ https://www.youtube.com/watch?v=abc123
 				url: "https://www.youtube.com/watch?v=abc123",
 				provider: "youtube",
 			});
+		});
+
+		it("keeps the caption of an embed, a video and an audio block", () => {
+			const content = [
+				`<!-- wp:embed {"url":"https://www.youtube.com/watch?v=abc123","providerNameSlug":"youtube"} -->
+<figure class="wp-block-embed is-provider-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=abc123
+</div><figcaption class="wp-element-caption">Um <em>vídeo</em> &amp; mais</figcaption></figure>
+<!-- /wp:embed -->`,
+				`<!-- wp:video -->
+<figure class="wp-block-video"><video controls src="https://example.com/v.mp4"></video><figcaption class="wp-element-caption">Vídeo</figcaption></figure>
+<!-- /wp:video -->`,
+				`<!-- wp:audio -->
+<figure class="wp-block-audio"><audio controls src="https://example.com/a.mp3"></audio><figcaption class="wp-element-caption">Áudio</figcaption></figure>
+<!-- /wp:audio -->`,
+			].join("\n\n");
+
+			const blocks = gutenbergToPortableText(content) as Array<{ caption?: string; html?: string }>;
+
+			expect(blocks.map((block) => block.caption)).toEqual(["Um vídeo & mais", "Vídeo", "Áudio"]);
+			expect(blocks.map((block) => block.html)).not.toContainEqual(
+				expect.stringContaining("figcaption"),
+			);
 		});
 
 		it("converts Twitter embed", () => {
