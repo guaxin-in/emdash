@@ -1224,6 +1224,7 @@ export async function importContent(
 			const attachTaxonomies = async (
 				entryId: string,
 				inCollection = collection,
+				complete = true,
 			): Promise<void> => {
 				if (!taxonomyPlan) return;
 				try {
@@ -1237,27 +1238,12 @@ export async function importContent(
 					if (attached > 0) {
 						result.taxonomyAssignments = (result.taxonomyAssignments ?? 0) + attached;
 					}
-					await importSource?.markCompleted("post", sourceId);
+					if (complete) await importSource?.markCompleted("post", sourceId);
 				} catch (e) {
 					console.warn(`[WP Plugin Import] Taxonomy attach failed for "${slug}":`, e);
 					result.errors.push({
 						title: item.title || "Untitled",
 						error: `Taxonomy assignment failed: ${errorMessage(e)}`,
-					});
-				}
-			};
-
-			const scheduleIfFuture = async (
-				entryId: string,
-				createdAt: string | undefined,
-				inCollection = collection,
-			) => {
-				if (item.status !== "future" || !createdAt || Date.parse(createdAt) <= Date.now()) return;
-				const scheduled = await emdash.handleContentSchedule(inCollection, entryId, createdAt);
-				if (!scheduled.success) {
-					result.errors.push({
-						title: item.title || "Untitled",
-						error: `Imported as draft but failed to schedule: ${scheduled.error?.message ?? "Unknown error"}`,
 					});
 				}
 			};
@@ -1268,6 +1254,27 @@ export async function importContent(
 				itemDateTime !== undefined && !Number.isNaN(itemDateTime)
 					? item.date.toISOString()
 					: undefined;
+
+			const scheduleIfFuture = async (entryId: string, inCollection: string): Promise<boolean> => {
+				if (item.status !== "future" || !createdAt || Date.parse(createdAt) <= Date.now()) {
+					return true;
+				}
+				const scheduled = await emdash.handleContentSchedule(inCollection, entryId, createdAt);
+				if (!scheduled.success) {
+					result.errors.push({
+						title: item.title || "Untitled",
+						error: `Imported as draft but failed to schedule: ${scheduled.error?.message ?? "Unknown error"}`,
+					});
+				}
+				return scheduled.success;
+			};
+
+			// The post is completed only once it is scheduled, so a rerun schedules
+			// one whose run stopped in between.
+			const finishPost = async (entryId: string, inCollection = collection): Promise<void> => {
+				const scheduled = await scheduleIfFuture(entryId, inCollection);
+				await attachTaxonomies(entryId, inCollection, scheduled);
+			};
 
 			const recordedCollection = (record: ImportSourceRecord): string =>
 				record.collection && manifest.collections[record.collection]
@@ -1290,7 +1297,7 @@ export async function importContent(
 					return;
 				}
 				trackExisting(target.id, inCollection);
-				if (!record.completed) await attachTaxonomies(target.id, inCollection);
+				if (!record.completed) await finishPost(target.id, inCollection);
 			};
 
 			const settleChanged = async (): Promise<void> => {
@@ -1336,13 +1343,12 @@ export async function importContent(
 				);
 				if (target) {
 					// A run that died after creating the row may have left the
-					// bylines and the schedule unwritten; both writes replace.
+					// bylines unwritten; the write replaces.
 					if (!target.deletedAt) {
 						const bylineId = await bylineFor(authorOf(item));
 						if (bylineId) {
 							await bylineRepo.setContentBylines(inCollection, target.id, [{ bylineId }]);
 						}
-						await scheduleIfFuture(target.id, createdAt, inCollection);
 					}
 					await importSource?.confirm("post", sourceId);
 					await importSource?.markWritten("post", sourceId);
@@ -1556,7 +1562,7 @@ export async function importContent(
 					// A post is completed only once its terms are attached, so a
 					// rerun finishes one interrupted in between.
 					await importSource?.confirm("post", sourceId);
-					await attachTaxonomies(createdId);
+					await finishPost(createdId);
 				}
 
 				// Track translation group: first item in a group establishes the mapping
@@ -1564,10 +1570,7 @@ export async function importContent(
 					translationGroupMap.set(item.translationGroup, createdId);
 				}
 
-				if (createdId) {
-					await scheduleIfFuture(createdId, createdAt);
-					await importSource?.markWritten("post", sourceId);
-				}
+				if (createdId) await importSource?.markWritten("post", sourceId);
 			} else {
 				result.errors.push({
 					title: item.title || "Untitled",

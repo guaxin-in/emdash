@@ -16,7 +16,7 @@ vi.mock("#import/sources/wordpress-plugin.js", async (importOriginal) => ({
 	fetchPluginOptions: wp.options,
 }));
 
-import { handleContentCreate } from "../../../src/api/handlers/content.js";
+import { handleContentCreate, handleContentSchedule } from "../../../src/api/handlers/content.js";
 import { handleTaxonomyCreate } from "../../../src/api/handlers/taxonomies.js";
 import {
 	buildTaxonomyPlan,
@@ -406,6 +406,51 @@ describe("WordPress import rerun", () => {
 			await importContent([item], makeConfig(), emdash, manifest, plan, undefined, registry);
 
 			expect(await termSlugs(db, id)).toEqual(["news"]);
+			expect((await registry.get("post", "1"))?.completed).toBe(true);
+		});
+
+		it("schedules on the next run a future post whose scheduling failed, and only then completes it", async () => {
+			const future = new Date(Date.now() + 86_400_000);
+			const item = makeItem({
+				sourceId: 1,
+				slug: "later",
+				status: "future",
+				date: future,
+				customTaxonomies: { topic: ["news"] },
+			});
+			const plan = await createTopicPlan(db);
+			const withSchedule = (
+				schedule: (collection: string, id: string, at: string) => Promise<unknown>,
+			) => ({ ...makeEmdash(db), handleContentSchedule: schedule }) as unknown as EmDashHandlers;
+
+			const first = await importContent(
+				[item],
+				makeConfig(),
+				withSchedule(async () => ({ success: false, error: { message: "cut" } })),
+				manifest,
+				plan,
+				undefined,
+				registry,
+			);
+			const id = first.contentIdMap.get(1)!;
+			expect(first.result.errors.map(({ error }) => error)).toEqual([
+				"Imported as draft but failed to schedule: cut",
+			]);
+			expect((await registry.get("post", "1"))?.completed).toBe(false);
+
+			await importContent(
+				[item],
+				makeConfig(),
+				withSchedule((collection, entry, at) => handleContentSchedule(db, collection, entry, at)),
+				manifest,
+				plan,
+				undefined,
+				registry,
+			);
+
+			const post = await new ContentRepository(db).findById("post", id);
+			expect(post?.status).toBe("scheduled");
+			expect(post?.scheduledAt).toBe(future.toISOString());
 			expect((await registry.get("post", "1"))?.completed).toBe(true);
 		});
 
