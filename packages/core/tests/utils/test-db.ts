@@ -28,6 +28,7 @@ import { waitForDeferredTasks } from "../../src/deferred-tasks.js";
 import { resetRegisteredCollectionsCacheForTests } from "../../src/schema/collection-slugs-cache.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
 import { resetTaxonomyDefsCacheForTests } from "../../src/taxonomies/index.js";
+import { TRANSFER_LIMITS } from "../../src/transfer/format/limits.js";
 
 /**
  * Clear the isolate-wide, schema-derived caches that live on globalThis and
@@ -257,6 +258,41 @@ export async function setupTestDatabaseWithCompoundSelectLimit(
 // fully isolates introspection. Within a worker, schemas are still created and
 // dropped per test, but sequentially (Vitest runs one file at a time per
 // worker and awaits hooks in order), so there is no concurrent catalog churn.
+
+export interface BindLimitTestDatabase {
+	db: Kysely<DatabaseSchema>;
+	/** From now on, statements binding more than D1 accepts fail with D1's error text. */
+	enforceLimit: () => void;
+}
+
+/**
+ * Test database that, once `enforceLimit()` runs, rejects statements binding
+ * more parameters than D1 accepts. SQLite allows 32766, so a multi-row insert
+ * that D1 rejects runs happily in tests. Seed first, then enforce, so the limit
+ * applies to the code under test.
+ */
+export async function setupTestDatabaseWithBindLimit(
+	limit = TRANSFER_LIMITS.d1BindParameters,
+): Promise<BindLimitTestDatabase> {
+	resetSchemaCachesForTests();
+	const sqlite = openNodeSqliteDatabase(":memory:");
+	let enforced = false;
+	const prepare = sqlite.prepare.bind(sqlite);
+	sqlite.prepare = ((source: string) => {
+		if (enforced && (source.match(/\?/g)?.length ?? 0) > limit) {
+			throw new Error("too many SQL variables: SQLITE_ERROR");
+		}
+		return prepare(source);
+	}) as typeof sqlite.prepare;
+	const db = new Kysely<DatabaseSchema>({ dialect: new SqliteDialect({ database: sqlite }) });
+	await runMigrations(db);
+	return {
+		db,
+		enforceLimit: () => {
+			enforced = true;
+		},
+	};
+}
 
 /** Validate an identifier we must interpolate into DDL (no bind params allowed). */
 function assertSafeIdentifier(id: string): void {

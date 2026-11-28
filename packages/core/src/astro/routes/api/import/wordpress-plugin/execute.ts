@@ -21,11 +21,13 @@ import type { z } from "zod";
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { handleTaxonomyCreate } from "#api/handlers/taxonomies.js";
+import { endImportWrite, importReplacingResponse } from "#api/import-write.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpPluginExecuteBody } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
 import { type ImportSourceRecord, ImportSourceRepository } from "#db/repositories/import-source.js";
 import { SeoRepository } from "#db/repositories/seo.js";
+import { beginImportWrite } from "#import/activity.js";
 import { importCommentsFromPlugin } from "#import/comments.js";
 import { getSource, SiteChallengeError } from "#import/index.js";
 import { importMenusFromPlugin } from "#import/menus.js";
@@ -172,6 +174,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return apiError("NOT_CONFIGURED", "EmDash not configured", 500);
 	}
 
+	const write = await beginImportWrite(emdash.db);
+	if (!write) return importReplacingResponse();
+
 	try {
 		const emdashManifest = await emdash.getManifest();
 
@@ -305,6 +310,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			return apiError("WP_SITE_CHALLENGE", error.message, 502);
 		}
 		return handleError(error, "Failed to import from WordPress", "WP_PLUGIN_IMPORT_ERROR");
+	} finally {
+		await endImportWrite(write);
 	}
 };
 

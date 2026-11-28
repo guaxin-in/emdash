@@ -18,8 +18,10 @@ import {
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { endImportWrite, importReplacingResponse } from "#api/import-write.js";
 import { wxrChunkCursor, wxrChunkState, wxrImportConfig } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
+import { beginImportWrite } from "#import/activity.js";
 import { relativizeContentLinks, resolveImportByline } from "#import/utils.js";
 import {
 	attachPostTaxonomies,
@@ -118,6 +120,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	if (!emdash?.handleContentCreate) {
 		return apiError("NOT_CONFIGURED", "EmDash not configured", 500);
 	}
+
+	const write = await beginImportWrite(emdash.db);
+	if (!write) return importReplacingResponse();
 
 	try {
 		const emdashManifest = await emdash.getManifest();
@@ -356,6 +361,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return apiSuccess(result);
 	} catch (error) {
 		return handleError(error, "Failed to import content", "WXR_IMPORT_ERROR");
+	} finally {
+		await endImportWrite(write);
 	}
 };
 

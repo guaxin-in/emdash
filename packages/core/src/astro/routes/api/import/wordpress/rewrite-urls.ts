@@ -15,10 +15,12 @@ import { sql } from "kysely";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { endImportWrite, importReplacingResponse } from "#api/import-write.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpRewriteUrlsBody } from "#api/schemas.js";
 import { decodeCursor, encodeCursor, InvalidCursorError } from "#db/repositories/types.js";
 import { validateIdentifier } from "#db/validate.js";
+import { beginImportWrite } from "#import/activity.js";
 import { normalizeMediaValue } from "#media/normalize.js";
 import type { MediaProvider } from "#media/types.js";
 import { markContentMediaUsageCollectionStaleSafely } from "#media/usage/content-refresh.js";
@@ -69,6 +71,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	const denied = requirePerm(user, "import:execute");
 	if (denied) return denied;
 
+	const write = await beginImportWrite(emdash.db);
+	if (!write) return importReplacingResponse();
+
 	try {
 		const body = await parseBody(request, wpRewriteUrlsBody);
 		if (isParseError(body)) return body;
@@ -104,6 +109,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			return apiError("INVALID_CURSOR", "Invalid cursor", 400);
 		}
 		return handleError(error, "Failed to rewrite URLs", "REWRITE_ERROR");
+	} finally {
+		await endImportWrite(write);
 	}
 };
 

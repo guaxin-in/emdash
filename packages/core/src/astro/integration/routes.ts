@@ -372,6 +372,11 @@ export function injectCoreRoutes(
 	});
 
 	injectRoute({
+		pattern: "/_emdash/api/import/wordpress/replace",
+		entrypoint: resolveRoute("api/import/wordpress/replace.ts"),
+	});
+
+	injectRoute({
 		pattern: "/_emdash/api/import/wordpress/execute",
 		entrypoint: resolveRoute("api/import/wordpress/execute.ts"),
 	});

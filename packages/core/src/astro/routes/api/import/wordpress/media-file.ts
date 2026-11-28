@@ -16,9 +16,11 @@ import { ulid } from "ulidx";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { endImportWrite, importReplacingResponse } from "#api/import-write.js";
 import { DEFAULT_MAX_UPLOAD_SIZE, formatFileSize, wpMediaFileFields } from "#api/schemas.js";
 import { ImportSourceRepository } from "#db/repositories/import-source.js";
 import { MediaRepository } from "#db/repositories/media.js";
+import { beginImportWrite } from "#import/activity.js";
 import { enrichImageMetadata } from "#media/enrich.js";
 import type { EmDashHandlers } from "#types";
 import { computeContentHash } from "#utils/hash.js";
@@ -164,6 +166,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	const declared = Number(request.headers.get("content-length"));
 	if (declared > maxUploadSize + PLACEHOLDER_MAX_BYTES + FIELDS_MAX_BYTES) return tooLarge();
 
+	const write = await beginImportWrite(emdash.db);
+	if (!write) return importReplacingResponse();
+
 	try {
 		const form = await request.formData();
 		const fields = wpMediaFileFields.safeParse(
@@ -189,5 +194,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	} catch (error) {
 		if (error instanceof TooLarge) return tooLarge();
 		return handleError(error, "Failed to import media file", "IMPORT_ERROR");
+	} finally {
+		await endImportWrite(write);
 	}
 };

@@ -17,9 +17,11 @@ import { ulid } from "ulidx";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { endImportWrite, importReplacingResponse } from "#api/import-write.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpMediaImportBody } from "#api/schemas.js";
 import { ImportSourceRepository } from "#db/repositories/import-source.js";
+import { beginImportWrite } from "#import/activity.js";
 import { validateExternalUrl, ssrfSafeFetch, SsrfError } from "#import/ssrf.js";
 import { enrichImageMetadata } from "#media/enrich.js";
 import type { EmDashHandlers } from "#types";
@@ -88,6 +90,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return apiError("NO_DB", "Database not initialized", 500);
 	}
 
+	const write = await beginImportWrite(emdash.db);
+	if (!write) return importReplacingResponse();
+	let streaming = false;
+
 	try {
 		const body = await parseBody(request, wpMediaImportBody);
 		if (isParseError(body)) return body;
@@ -102,25 +108,32 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			// Stream progress updates as NDJSON
 			const stream = new ReadableStream({
 				async start(controller) {
-					const encoder = new TextEncoder();
-					const sendProgress = (progress: MediaImportProgress) => {
-						controller.enqueue(encoder.encode(JSON.stringify(progress) + "\n"));
-					};
+					try {
+						const encoder = new TextEncoder();
+						const sendProgress = (progress: MediaImportProgress) => {
+							controller.enqueue(encoder.encode(JSON.stringify(progress) + "\n"));
+						};
 
-					const result = await importMediaWithProgress(
-						attachments,
-						emdash.db,
-						emdash.storage,
-						sendProgress,
-						options,
-					);
+						const result = await importMediaWithProgress(
+							attachments,
+							emdash.db,
+							emdash.storage,
+							sendProgress,
+							options,
+						);
 
-					// Send final result
-					controller.enqueue(encoder.encode(JSON.stringify({ ...result, type: "result" }) + "\n"));
-					controller.close();
+						// Send final result
+						controller.enqueue(
+							encoder.encode(JSON.stringify({ ...result, type: "result" }) + "\n"),
+						);
+						controller.close();
+					} finally {
+						await endImportWrite(write);
+					}
 				},
 			});
 
+			streaming = true;
 			return new Response(stream, {
 				status: 200,
 				headers: {
@@ -143,6 +156,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return apiSuccess(result);
 	} catch (error) {
 		return handleError(error, "Failed to import media", "IMPORT_ERROR");
+	} finally {
+		if (!streaming) await endImportWrite(write);
 	}
 };
 

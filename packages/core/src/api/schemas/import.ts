@@ -131,3 +131,7 @@ export const wpRewriteUrlsBody = z.object({
 	/** Rows visited per batch */
 	limit: z.number().int().min(1).max(500).optional(),
 });
+
+export const wpReplaceBody = z.object({
+	preview: z.boolean().optional(),
+});

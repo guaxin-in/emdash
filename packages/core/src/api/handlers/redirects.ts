@@ -443,6 +443,32 @@ function toEdges(redirects: Redirect[]): RedirectEdge[] {
 const LOOP_CACHE_KEY = "_redirect_loop_ids";
 
 /**
+ * Delete every redirect, auto-created ones included, and publish the change.
+ */
+export async function handleRedirectDeleteAll(
+	db: Kysely<Database>,
+): Promise<ApiResult<{ deleted: number }>> {
+	try {
+		const lockRepo = new RedirectRepository(db);
+		const result = await withRedirectWriteLock<{ deleted: number }>(
+			lockRepo,
+			async (fence, repo) => {
+				const deleted = await repo.deleteAll(fence);
+				await updateLoopCache(repo.db);
+				return { success: true, data: { deleted } };
+			},
+		);
+		if (result.success) await publishRedirectChanges(db);
+		return result;
+	} catch {
+		return {
+			success: false,
+			error: { code: "REDIRECT_DELETE_ERROR", message: "Failed to delete redirects" },
+		};
+	}
+}
+
+/**
  * Recompute loop redirect IDs and store in the options table.
  */
 async function updateLoopCache(db: Kysely<Database>): Promise<void> {

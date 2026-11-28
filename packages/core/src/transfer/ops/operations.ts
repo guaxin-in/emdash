@@ -458,6 +458,30 @@ export class TransferOperationRepository {
 	 * stops after its current batch. Returns the updated operation.
 	 */
 	async requestCancel(id: string): Promise<TransferOperation> {
+		const immediate = await this.cancelIfIdle(id);
+		if (immediate) return immediate;
+
+		const cancellable = [...PRE_EXECUTION_IMPORT_STATES, ...EXECUTING_IMPORT_STATES];
+		const now = timestampNow(this.db);
+		const flagged = await this.db
+			.updateTable("_emdash_transfer_operations")
+			.set({ cancel_requested_at: now, updated_at: now })
+			.where("id", "=", id)
+			.where("kind", "=", "import")
+			.where("state", "in", cancellable)
+			.returningAll()
+			.executeTakeFirst();
+		if (flagged) return toOperation(flagged);
+
+		await this.require(id);
+		throw new TransferError("TRANSFER_INVALID_STATE", "Transfer operation cannot be cancelled");
+	}
+
+	/**
+	 * Cancel an import that no worker holds a live lease on. Returns `null`,
+	 * changing nothing, when one does or the import can't be cancelled.
+	 */
+	async cancelIfIdle(id: string): Promise<TransferOperation | null> {
 		const cancellable = [...PRE_EXECUTION_IMPORT_STATES, ...EXECUTING_IMPORT_STATES];
 		const now = timestampNow(this.db);
 		const immediate = await this.db
@@ -482,20 +506,7 @@ export class TransferOperationRepository {
 			)
 			.returningAll()
 			.executeTakeFirst();
-		if (immediate) return toOperation(immediate);
-
-		const flagged = await this.db
-			.updateTable("_emdash_transfer_operations")
-			.set({ cancel_requested_at: now, updated_at: now })
-			.where("id", "=", id)
-			.where("kind", "=", "import")
-			.where("state", "in", cancellable)
-			.returningAll()
-			.executeTakeFirst();
-		if (flagged) return toOperation(flagged);
-
-		await this.require(id);
-		throw new TransferError("TRANSFER_INVALID_STATE", "Transfer operation cannot be cancelled");
+		return immediate ? toOperation(immediate) : null;
 	}
 
 	/**

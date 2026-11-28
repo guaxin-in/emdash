@@ -11,8 +11,10 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { endImportWrite, importReplacingResponse } from "#api/import-write.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpPrepareBody } from "#api/schemas.js";
+import { beginImportWrite } from "#import/activity.js";
 import { FIELD_TYPES, type FieldType } from "#schema/types.js";
 import type { EmDashHandlers } from "#types";
 
@@ -51,6 +53,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	const denied = requirePerm(user, "import:execute");
 	if (denied) return denied;
 
+	const write = await beginImportWrite(emdash.db);
+	if (!write) return importReplacingResponse();
+
 	try {
 		const body = await parseBody(request, wpPrepareBody);
 		if (isParseError(body)) return body;
@@ -69,6 +74,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return apiSuccess(result, result.success ? 200 : 400);
 	} catch (error) {
 		return handleError(error, "Failed to prepare import", "WXR_PREPARE_ERROR");
+	} finally {
+		await endImportWrite(write);
 	}
 };
 

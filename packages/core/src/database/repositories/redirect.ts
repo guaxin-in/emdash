@@ -426,6 +426,24 @@ export class RedirectRepository {
 		return BigInt(result.numDeletedRows) > 0n;
 	}
 
+	/** Delete every redirect while holding the write lock `fence` names. */
+	async deleteAll(fence: RedirectWriteFence): Promise<number> {
+		const result = await this.db
+			.deleteFrom("_emdash_redirects")
+			.where((eb) =>
+				eb.exists(
+					eb
+						.selectFrom("_emdash_redirect_write_lock")
+						.select("id")
+						.where("id", "=", REDIRECT_WRITE_LOCK_ID)
+						.where("token", "=", fence.token)
+						.where("generation", "=", fence.generation),
+				),
+			)
+			.executeTakeFirst();
+		return Number(result.numDeletedRows);
+	}
+
 	/**
 	 * Fetch all enabled redirects (for loop detection graph building).
 	 * Not paginated — returns the full set. Ordered oldest first: the earliest
