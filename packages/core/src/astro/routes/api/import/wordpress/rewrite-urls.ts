@@ -114,6 +114,23 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	}
 };
 
+const INTERNAL_MEDIA_PREFIX = "/_emdash/api/media/file/";
+
+/** A media value written as external although its `src` is a file of the library. */
+function isUnresolvedInternalMedia(value: string): boolean {
+	try {
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- shape validated below
+		const parsed = JSON.parse(value) as { provider?: unknown; src?: unknown } | null;
+		return (
+			parsed?.provider === "external" &&
+			typeof parsed.src === "string" &&
+			parsed.src.startsWith(INTERNAL_MEDIA_PREFIX)
+		);
+	} catch {
+		return false;
+	}
+}
+
 export async function rewriteUrls(
 	db: NonNullable<EmDashHandlers["db"]>,
 	urlMap: Record<string, string>,
@@ -260,7 +277,8 @@ export async function rewriteUrls(
 						// Values are stored as JSON MediaValue objects (e.g. featured_image from
 						// import normalizes to {"provider":"external","src":"<wp url>"}). Match on the
 						// inner `src`, falling back to the raw value for legacy bare-URL rows.
-						const newUrl = findMatchingUrl(extractMediaUrl(value), urlMap, baseMap);
+						const current = extractMediaUrl(value);
+						const newUrl = findMatchingUrl(current, urlMap, baseMap);
 						if (newUrl) {
 							// Normalize into a proper MediaValue instead of storing a bare URL
 							try {
@@ -271,6 +289,13 @@ export async function rewriteUrls(
 							}
 							rowUpdated = true;
 							rowUrlsRewritten++;
+						} else if (isUnresolvedInternalMedia(value)) {
+							const normalized = await normalizeMediaValue(current, getProvider).catch(() => null);
+							if (normalized?.provider === "local") {
+								updates[field.slug] = JSON.stringify(normalized);
+								rowUpdated = true;
+								rowUrlsRewritten++;
+							}
 						}
 					}
 
