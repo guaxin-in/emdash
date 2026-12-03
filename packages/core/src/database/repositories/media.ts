@@ -421,6 +421,16 @@ export class MediaRepository {
 		return row ? this.rowToItem(row) : null;
 	}
 
+	async findByStorageKey(storageKey: string): Promise<MediaItem | null> {
+		const row = await this.db
+			.selectFrom("media")
+			.selectAll()
+			.where("storage_key", "=", storageKey)
+			.executeTakeFirst();
+
+		return row ? this.rowToItem(row) : null;
+	}
+
 	/**
 	 * Find the original upload filename for a storage key.
 	 *

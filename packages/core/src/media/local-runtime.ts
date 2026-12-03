@@ -93,7 +93,8 @@ export const createMediaProvider: CreateMediaProviderFn<LocalMediaRuntimeConfig>
 		},
 
 		async get(id: string) {
-			const item = await repo().findById(id);
+			const media = repo();
+			const item = (await media.findById(id)) ?? (await media.findByStorageKey(id));
 			if (!item) return null;
 
 			return {
